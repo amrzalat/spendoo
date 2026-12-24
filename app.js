@@ -60,6 +60,26 @@ function calc(i) {
 }
 const byCat = l => { const o = {}; l.forEach(t => { o[t.c] = (o[t.c] || 0) + net(t); }); return o; };
 const range = c => dm(c.start) + ' – ' + dm(plus(c.end || nextMonth(c.start), -1));
+// ---- Insights: what counts, and what is "big"
+const BIG = 5000, NEVER_BIG = ['Food & Groceries', 'Bills & Utilities']; // a large grocery run is normal living
+const noName = t => t.ip && !t.f && toSort(t);
+const autoBig = t => !t.r && t.a >= BIG && !NEVER_BIG.includes(t.c);
+const isBig = t => { if (t.r) { const of = t.of && byId(t.of); return !!of && isBig(of); } return t.m === 'big' || t.m === 'year' || (t.m !== 'day' && autoBig(t)); };
+const inCycle = i => S.data.tx.filter(t => t.d >= cyc[i].start && (!cyc[i].end || t.d < cyc[i].end));
+const counted = i => inCycle(i).filter(t => everyday(t) && !noName(t));
+const parts = i => { const l = counted(i); return { d: sum(l.filter(t => !isBig(t))), b: sum(l.filter(isBig)) }; };
+const median = l => { const x = l.slice().sort((a, b) => a - b), m = x.length >> 1; return !x.length ? 0 : x.length % 2 ? x[m] : (x[m - 1] + x[m]) / 2; };
+const cycName = i => MO[+cyc[i].start.slice(5, 7) - 1];
+const isFull = i => { if (!cyc[i].salary) return false; const first = S.data.tx.reduce((a, t) => t.d < a ? t.d : a, '9999'); return gap(cyc[i].start, first) <= 5; }; // the app started mid-way through the very first cycle
+const nextYear = s => { const y = +s.slice(0, 4) + 1, e = s.slice(4); return y + (e === '-02-29' ? '-02-28' : e); };
+function yearly() { // the newest payment of each yearly bill sets the next date
+  const o = {};
+  S.data.tx.filter(t => t.m === 'year' && !t.r).forEach(t => {
+    const l = S.data.tx.filter(x => !x.r && !x.f && x.n === t.n && x.a >= t.a * .5 && gap(t.d, x.d) >= 300).concat(t).sort((a, b) => a.d < b.d ? 1 : -1)[0];
+    const due = nextYear(l.d); o[l.id] = { id: l.id, n: dirName(l), c: l.c, a: l.a, due, in: gap(today(), due) };
+  });
+  return Object.values(o).filter(x => x.in > -60).sort((a, b) => a.due < b.due ? -1 : 1);
+}
 const byId = id => S.data.tx.find(t => t.id === id);
 const dirName = t => t.ip && (t.n === 'InstaPay Transfer') ? 'InstaPay sent' : t.n;
 
@@ -179,18 +199,58 @@ const V = {
     return h;
   },
   insights() {
-    const k = calc(S.ci), prevAll = k.prev ? S.data.tx.filter(t => everyday(t) && t.d >= k.prev.start && t.d < k.prev.end) : [], was = sum(k.pv);
-    let h = head('Insights', when(k.c) + stat);
-    const d = was > 0 ? Math.round((k.spent - was) / was * 100) : null;
-    h += `<div class="hero" style="font:600 28px var(--hf);letter-spacing:-.02em">${m0(k.spent)} ${k.live ? 'so far' : 'in total'}</div><div class="s13 ${d === null ? 'mu' : d > 0 ? 'rd' : 'gr'}" style="font-weight:500;margin-top:3px">${d === null ? 'Everyday spending, without fixed payments' : `${d === 0 ? 'Same as' : Math.abs(d) + '% ' + (d > 0 ? 'more' : 'less') + ' than'} ${k.live ? 'the same day last cycle' : 'the cycle before'} (${m0(was)})`}</div>${chart(k, prevAll)}`;
-    const six = cyc.map((c, i) => i).slice(Math.max(S.ci - 5, 0), S.ci + 1).map(i => [MO[+cyc[i].start.slice(5, 7) - 1], i === S.ci ? k.spent : calc(i).spent, i]), mx = Math.max(...six.map(x => x[1]), 1), done = six.filter(x => cyc[x[2]].end);
-    h += `<div class="sec"><h2>By cycle</h2><span class="s12 mu">${done.length ? 'Average ' + hid(kk(done.reduce((s, x) => s + x[1], 0) / done.length)) : ''}</span></div><div style="display:flex;gap:12px;height:130px;margin-top:8px">${six.map(x => `<button data-a="cycle" data-i="${x[2]}" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;font-size:12px"><span class="${x[2] === S.ci ? '' : 'mu'}">${hid(kk(x[1]))}</span><span style="width:100%;max-width:40px;height:${Math.max(x[1] / mx * 84, 4)}px;border-radius:7px;background:${x[2] === S.ci ? 'var(--gr)' : '#48484A'}"></span><span class="mu" style="font-weight:400">${x[0]}</span></button>`).join('')}</div>`;
+    const eye = `<button class="rb" data-a="hide" aria-label="${S.hide ? 'Show' : 'Hide'} amounts">${ico(S.hide ? 'eyeoff' : 'eye', 20)}</button>`, full = cyc.map((c, i) => i).filter(i => cyc[i].end && isFull(i));
+    const tabs = `<div class="top2" role="tablist"><button data-a="insTab" data-y="" role="tab" aria-selected="${!S.year}" class="${S.year ? '' : 'on'}">This cycle</button><button data-a="insTab" data-y="1" role="tab" aria-selected="${!!S.year}" class="${S.year ? 'on' : ''}">Year</button></div>`;
+    const key = '<span class="key"><span><i style="background:var(--gr)"></i>Day-to-day</span><span><i style="background:#B79CFF"></i>Big</span></span>';
+    const secn = (t, r = '') => `<div class="sec"><h2>${t}</h2>${r}</div>`, note = s => `<span class="s12 mu">${s}</span>`;
+    const line = (c, n, s, r, a = '') => `<${a ? 'button ' + a : 'div'} class="wh">${tile(c)}<span class="g"><span class="n el">${n}</span><span class="s el">${s}</span></span><span class="r">${r}</span></${a ? 'button' : 'div'}>`;
+    const bars = (l, h, g) => { const v = l.map(x => [x.d, x.b].map(y => Math.max(y, 0))), mx = Math.max(...v.map(x => x[0] + x[1]), 1); return `<div class="bars" style="height:${h + 38}px;gap:${g}px">${l.map((x, i) => `<button data-a="cycleCard" data-i="${x.i}" aria-label="${x.n} cycle, see what was big"><span>${hid(kk(v[i][0] + v[i][1]).toUpperCase())}</span><i style="height:${v[i][1] / mx * h}px;background:#B79CFF;border-radius:6px 6px 2px 2px"></i><i style="height:${Math.max(v[i][0] / mx * h, 2)}px;background:var(--gr);border-radius:2px 2px 6px 6px"></i><span class="x">${x.n}</span></button>`).join('')}</div>`; };
+    const bar = i => ({ ...parts(i), i, n: cyc[i].end ? cycName(i) : 'Now' });
+    const places = l => { const o = {}; l.forEach(t => { const p = o[t.n] = o[t.n] || { a: 0, n: 0, c: t.c }; p.a += net(t); if (!t.r) p.n++; }); return Object.entries(o).filter(x => x[1].a > 0).sort((a, b) => b[1].a - a[1].a); };
+    const more = (l, f, k) => l.length > 3 ? `<button data-a="insMore" data-k="${k}">${S.more === k ? 'Less' : 'See all ›'}</button>` : '';
+
+    if (S.year) {
+      const l = full.slice(-12);
+      if (!l.length) return head('Insights', stat, eye) + tabs + '<div class="empty">Finish one full cycle and your year starts here.</div>';
+      const P12 = l.map(bar), tot = P12.reduce((s, x) => s + x.d + x.b, 0), of = x => x.d + x.b, lo = P12.reduce((a, x) => of(x) < of(a) ? x : a), hi = P12.reduce((a, x) => of(x) > of(a) ? x : a);
+      const my = i => cycName(i) + ' ' + cyc[i].start.slice(0, 4), ev = l.flatMap(i => counted(i)), cs = Object.entries(byCat(ev)).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), pl = places(ev);
+      const top = x => { const b = counted(x.i).filter(isBig).filter(t => !t.r).sort((a, c) => c.a - a.a); return b.length ? m0(b[0].a) + ' at ' + bdi(dirName(b[0])) : 'No big payments'; };
+      return head('Insights', `<span>${my(l[0])} – ${my(l[l.length - 1])}</span>` + stat, eye) + tabs +
+        `<div class="hero"><div class="s13 mu">Everyday spending, ${l.length} cycle${l.length > 1 ? 's' : ''}</div><div class="fin" style="font-size:36px">${m0(tot)}</div><div class="s13 mu" style="margin-top:3px">${m0(tot / l.length)} a cycle on average</div></div>` +
+        secn('Day-to-day vs big', key) + bars(P12, 120, 4) +
+        (l.length > 1 ? `<div class="duo">${[['Lowest', lo], ['Highest', hi]].map(([n, x]) => `<div><span class="s12 mu">${n} · ${x.n}</span><b>${m0(of(x))}</b><span class="s12 mu el">${top(x)}</span></div>`).join('')}</div>` : '') +
+        secn('Where it went', more(cs, 0, 'c')) + cs.slice(0, S.more === 'c' ? 99 : 3).map(([c, a]) => line(c, esc(c), Math.round(a / tot * 100) + '% of the year', m0(a))).join('') +
+        secn('Top places', more(pl, 0, 'p')) + pl.slice(0, S.more === 'p' ? 12 : 3).map(([n, p]) => line(p.c, bdi(n), p.n === 1 ? 'Once' : `${p.n} times · ${m0(p.a / p.n)} each`, m0(p.a))).join('');
+    }
+
+    const k = calc(S.ci), me = parts(S.ci), past = full.filter(i => i < S.ci), six = past.slice(-6);
+    let h = head('Insights', when(k.c) + stat, eye) + tabs;
+    // the card: where this cycle is heading, or how it ended
+    const over = n => n < 0 ? 'over' : 'left', near = n => { const r = Math.abs(n) >= 1000 ? Math.round(n / 1000) * 1000 : Math.round(n / 100) * 100; return m0(Math.abs(r)); }, two = (a, b, c = '') => `<div class="row sb two2"><span class="s13">${a}</span><b class="${c}">${b}</b></div>`;
+    const usual = past.length >= 3 ? past.slice(-12).reduce((s, i) => s + parts(i).d, 0) / Math.min(past.length, 12) : 0, room = usual ? k.c.salary - k.fixed - usual : 0;
+    const big = usual ? two('Big payments', `${m0(me.b)} <span class="mu" style="font-weight:500">of ${m0(Math.max(room, 0))}</span>`, me.b > Math.max(room, 0) ? 'rd' : '') : '';
+    if (k.live && six.length >= 3) {
+      const rest = six.map(i => counted(i).filter(t => !isBig(t) && gap(cyc[i].start, t.d) + 1 > k.n).reduce((s, t) => s + net(t), 0)), end = k.left - median(rest), best = k.left - Math.min(...rest), worst = k.left - Math.max(...rest), early = k.n <= 7;
+      const say = `${near(end)} ${over(end)}`, span = `Could be ${near(best)} ${over(best)}${over(best) === over(worst) ? ' to ' : ' or '}${near(worst)} ${over(worst)}, going by your last ${six.length} cycles. No new big payments counted.`;
+      h += `<div class="card"><div class="s13 mu">${early ? 'To stay within budget' : 'Where you’ll finish'}</div><div class="fin ${early ? k.left > 0 ? 'gr' : 'rd' : end < 0 ? 'rd' : 'gr'}">${early ? m0(k.per) + ' a day' : 'About ' + say}</div><div class="s13 mu" style="margin-top:5px;line-height:1.45">${early ? `At your usual pace you’d finish about ${say}. It’s early, so this is a rough guess.` : span}</div><div class="rule"></div>${early ? '' : two('To stay within budget', m0(k.per) + ' a day')}${two('You usually spend', m0(Math.max(median(rest), 0) / Math.max(k.days - k.n + 1, 1)) + ' a day')}${big}</div>`;
+    } else h += `<div class="card"><div class="s13 mu">${k.live ? 'Left so far' : 'How it ended'}</div><div class="fin ${k.left < 0 ? 'rd' : 'gr'}">${m0(Math.abs(k.left))} ${over(k.left)}</div><div class="rule"></div>${two('Day-to-day', m0(me.d))}${big || two('Big payments', m0(me.b))}</div>`;
+    const un = k.ev.filter(noName).length;
+    if (un) h += `<button class="hint" data-a="tosort">${un} unnamed InstaPay${un > 1 ? 's' : ''} not counted here. Name ${un > 1 ? 'them' : 'it'} ›</button>`;
+    h += secn('Day-to-day vs big', key) + bars(past.slice(-5).concat(S.ci).map(bar), 92, 8);
+    // what changed: the first week is too short to compare, so it shows the cycle before
+    const ci = k.live && k.n <= 7 && past.length ? past[past.length - 1] : S.ci, days = cyc[ci].end ? 999 : k.n, base = full.filter(i => i < ci).slice(-6);
+    if (base.length >= 3) {
+      const day = i => byCat(counted(i).filter(t => !isBig(t) && gap(cyc[i].start, t.d) < days)), now = day(ci), was = base.map(day), all = [...new Set(Object.keys(now).concat(...was.map(Object.keys)))];
+      const ch = all.map(c => { const u = median(was.map(x => x[c] || 0)); return { c, u, d: (now[c] || 0) - u }; }).filter(x => Math.abs(x.d) >= 300 && x.c !== 'Uncategorized').sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3);
+      h += secn('What changed', note(cyc[ci].end ? cycName(ci) + ' cycle vs your usual' : 'Day ' + k.n + ' vs your usual')) + (ch.map(x => line(x.c, esc(x.c), x.u >= 50 ? 'Usually ' + m0(x.u) : 'Usually nothing', `<span class="${x.d > 0 ? 'rd' : 'gr'}">${m0(Math.abs(x.d))} ${x.d > 0 ? 'more' : 'less'}</span>`, `data-a="insCat" data-i="${ci}" data-c="${esc(x.c)}"`)).join('') || '<div class="s13 mu" style="padding:8px 0">Nothing unusual, everything is close to normal.</div>');
+    }
+    if (k.live) {
+      const y = yearly();
+      h += secn('Coming up', y.length ? note('Put aside ' + m0(y.reduce((s, x) => s + x.a, 0) / 12) + ' a cycle') : '') + (y.map(x => line(x.c, bdi(x.n), x.in <= 45 ? `<span class="am">${x.in < 0 ? 'Was due ' + dm(x.due) : x.in === 0 ? 'Due today' : 'In ' + x.in + ' day' + (x.in > 1 ? 's' : '')}</span>` : `${dm(x.due)} ${x.due.slice(0, 4)}`, m0(x.a), `data-a="open" data-id="${esc(x.id)}"`)).join('') || '<div class="s13 mu" style="padding:6px 0;line-height:1.45">Car insurance, school fees? Open the payment, tap <b>Counts as</b> until it says “Big, every year”, and it shows up here before it’s due.</div>');
+    }
     const who = {}; k.ev.forEach(t => { who[t.by] = (who[t.by] || 0) + net(t); });
     const wl = Object.entries(who).filter(x => x[1] > .5).sort((a, b) => b[1] - a[1]), wt = wl.reduce((s, x) => s + x[1], 0), wc = { Amr: '#6FB6FF', Mai: '#FF85B3' };
-    if (wl.length) h += `<div class="sec"><h2>Who spent</h2></div><div class="bar" style="height:8px;margin:10px 0">${wl.map(x => `<i style="width:${x[1] / wt * 100}%;background:${wc[x[0]] || '#98989F'}"></i>`).join('')}</div><div class="row sb b" style="flex-wrap:wrap;gap:8px">${wl.map(x => `<span>${esc(x[0])} ${m0(x[1])} · ${Math.round(x[1] / wt * 100)}%</span>`).join('')}</div>`;
-    const pl = {}; k.ev.filter(t => !(t.ip && toSort(t))).forEach(t => { const p = pl[t.n] = pl[t.n] || { a: 0, n: 0, c: t.c }; p.a += net(t); if (!t.r) p.n++; });
-    const tp = Object.entries(pl).filter(x => x[1].a > 0).sort((a, b) => b[1].a - a[1].a).slice(0, 5);
-    h += `<div class="sec"><h2>Top places</h2></div><div>${tp.map(([n, p]) => `<button class="tx" data-a="place" data-n="${esc(n)}">${tile(p.c)}<span class="in"><span class="g"><span class="n el" style="display:block">${bdi(n)}</span><span class="s" style="display:block">${p.n === 1 ? 'Once' : p.n + ' times'}</span></span><span class="a">${m0(p.a)}</span></span></button>`).join('') || '<div class="empty">Nothing here yet.</div>'}</div>`;
+    if (wl.length > 1) h += secn('Who spent') + `<div class="bar" style="height:8px;margin:10px 0">${wl.map(x => `<i style="width:${x[1] / wt * 100}%;background:${wc[x[0]] || '#98989F'}"></i>`).join('')}</div><div class="row sb b" style="flex-wrap:wrap;gap:8px">${wl.map(x => `<span>${esc(x[0])} ${m0(x[1])} · ${Math.round(x[1] / wt * 100)}%</span>`).join('')}</div>`;
     return h;
   },
   settings() {
@@ -219,12 +279,6 @@ function listHtml() {
   l.forEach(t => { const key = t.d + (t.f ? 'f' : ''); let x = g.find(y => y.key === key); if (!x) g.push(x = { key, d: t.d, f: t.f, l: [] }); x.l.push(t); });
   const yr = now.slice(0, 4);
   return g.map(x => `<div class="day"><span>${x.d === now ? 'Today' : x.d === yes ? 'Yesterday' : dm(x.d) + (x.d.slice(0, 4) !== yr ? ' ' + x.d.slice(0, 4) : '')}${x.f ? ' · fixed' : ''}</span><span>${m0(sum(x.l))}</span></div><div>${x.l.map(t => row(t)).join('')}</div>`).join('');
-}
-function chart(k, prevAll) {
-  const D = Math.max(k.days, k.prev ? gap(k.prev.start, k.prev.end) : 0, 2), run = (l, s, n) => { const o = []; let a = 0; for (let i = 0; i < n; i++) { const d = plus(s, i); l.forEach(t => { if (t.d === d) a += net(t); }); o.push(a); } return o; };
-  const a = run(k.ev, k.c.start, Math.min(k.n, D)), b = k.prev ? run(prevAll, k.prev.start, gap(k.prev.start, k.prev.end)) : [], mx = Math.max(...a, ...b, 1);
-  const x = i => (i / (D - 1) * 388 + 6).toFixed(1), y = v => (126 - Math.max(v, 0) / mx * 112).toFixed(1), path = l => l.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join('');
-  return `<svg viewBox="0 0 400 150" width="100%" style="display:block;margin-top:12px" role="img" aria-label="Spending day by day, compared with last cycle"><path d="M0 130H400" stroke="#38383A"/>${b.length ? `<path d="${path(b)}" fill="none" stroke="#7C7C80" stroke-width="2" stroke-dasharray="4 5"/>` : ''}<path d="${path(a)}" fill="none" stroke="#5EE6A8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(a.length - 1)}" cy="${y(a[a.length - 1])}" r="5" fill="#5EE6A8"/><g fill="#98989F" font-size="12" font-family="Inter"><text x="0" y="147">Day 1</text><text x="400" y="147" text-anchor="end">Day ${D}</text>${b.length ? '<text x="200" y="147" text-anchor="middle">┄ last cycle</text>' : ''}</g></svg>`;
 }
 function keyPage(err) {
   return `<div class="keyp">${RING(104)}<div class="name up">Spendoo</div><div class="up2"><p class="mu" style="margin-bottom:28px">Enter your secret key. Once per phone, that’s it.</p><form data-f="key"><input id="key" type="password" placeholder="Secret key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Secret key">${err ? `<p class="rd s13" role="alert" style="margin-top:10px">${esc(err)}</p>` : ''}<button class="cta" style="margin-top:12px">Open</button></form></div></div>`;
@@ -299,11 +353,19 @@ const PANEL = {
       <div class="box"><label class="fr"><span class="k">Name</span><input data-i="n" dir="auto" value="${esc(p.n)}" autocomplete="off" maxlength="80"></label>
       <button class="fr" data-a="pickCat"><span class="k">Category</span><span class="v el">${esc(p.c)}</span><span class="ch">›</span></button>${link}
       <button class="fr" data-a="who"><span class="k">Paid by</span><span class="v">${esc(p.by)}</span><span class="mu s13">change</span></button>
+      ${t.f || t.r ? '' : `<button class="fr" data-a="counts"><span class="k">Counts as</span><span class="v">${{ day: 'Day-to-day', big: 'Big, one time', year: 'Big, every year' }[p.m]}</span><span class="mu s13">change</span></button>`}
       <label class="fr"><span class="k">${t.raw ? 'My note' : 'Note'}</span><input data-i="x" dir="auto" value="${esc(p.x)}" placeholder="Optional" autocomplete="off" maxlength="200"></label>${noteBox(t)}</div>
       <div id="rem">${changed ? remHtml(p, t) : ''}</div>
       <div class="minis">${t.f || t.r ? '' : `<button class="mini" data-a="split">${ico('split', 18)}Split</button><button class="mini" data-a="repaid">${ico('back', 18)}Repaid</button>`}<button class="mini rd" data-a="del">${ico('bin', 18)}Delete</button></div><button class="cta" data-a="saveEdit">Save</button>`;
   },
   amount: p => sh(p.c, p.title, p.sub) + amount(p.a, p.hint) + pad() + `<button class="cta" data-a="amountDone">${p.done || 'Done'}</button>`,
+  cyc(p) {
+    const me = parts(p.i), b = counted(p.i).filter(t => !t.r && (isBig(t) || t.m === 'day' && autoBig(t))).sort((a, c) => c.a - a.a), n = b.filter(isBig).length, un = inCycle(p.i).filter(t => everyday(t) && noName(t)).length;
+    return `<div class="grab"></div><div class="sh"><div class="g"><h1>${cycName(p.i)} cycle</h1><div class="s13 mu">${m0(me.d + me.b)} ${cyc[p.i].end ? 'in total' : 'so far'}</div></div><button class="rb" data-a="close" aria-label="Close">${ico('x', 18, 2)}</button></div>
+      <div class="duo in2"><div><span class="s12 mu">Day-to-day</span><b>${m0(me.d)}</b></div><div><span class="s12 mu">Big · ${n} payment${n === 1 ? '' : 's'}</span><b>${m0(me.b)}</b></div></div>` +
+      (b.map(t => `<div class="wh ln${isBig(t) ? '' : ' off'}">${tile(t.c)}<span class="g"><span class="n el">${bdi(dirName(t))}</span><span class="s el">${dm(t.d)} · ${esc(t.m === 'year' ? 'Every year' : t.c)}</span></span><span class="r">${m0(t.a)}</span><button class="pill" data-a="notBig" data-id="${esc(t.id)}"${t.wait ? ' disabled' : ''}>${isBig(t) ? 'Not big' : 'Big'}</button></div>`).join('') || '<div class="empty" style="padding:20px">No big payments.</div>') +
+      `<div class="s12 mu" style="padding:12px 2px 14px;line-height:1.5">Big means ${f0(BIG)} or more, except food and bills.${un ? ` ${un} unnamed InstaPay${un > 1 ? 's' : ''} not counted.` : ''}</div><button class="cta alt" data-a="cycle" data-i="${p.i}">Open this cycle</button>`;
+  },
   cats: p => sh(p.on || 'Uncategorized', 'Category', p.sub || 'Choose one') + `<div style="height:14px"></div>` + catGrid(allCats(), p.on, 'catPick'),
   add: p => sh(p.c, p.r ? 'Money in' : 'Add spending', 'Today · ' + (p.r ? 'received' : 'paid') + ' by ' + esc(p.by)) + amount(p.a) +
     `<div class="seg"><button data-a="type" data-r="" class="${p.r ? '' : 'on'}">Spent</button><button data-a="type" data-r="1" class="${p.r ? 'on' : ''}">Money in</button><button data-a="by" class="on">${esc(p.by)} ⇄</button></div>` +
@@ -347,7 +409,7 @@ const PANEL = {
 };
 const remHtml = (p, t) => `<div class="box" style="margin-top:10px"><button class="fr" data-a="remember" role="switch" aria-checked="${p.rem}"><span class="v" style="font-size:14px;font-weight:500">Do this every time for ${bdi(t.n)}</span><span class="sw${p.rem ? ' on' : ''}"></span></button></div>`;
 const heldSum = (p, k) => { const h = val(p.a), l = r2(k.c.salary - k.fixed - h - k.spent), r = (n, v, c) => `<div class="sum">${n}<b style="color:var(--${c})">${v}</b></div>`; return r('Salary', m0(k.c.salary), 'fg') + r('Fixed', '− ' + m0(k.fixed), 'fx') + r('Held', '− ' + m0(h), 'hd') + r('Spent', '− ' + m0(k.spent), 'sp') + r('Left to spend', m0(l), l < 0 ? 'rd' : 'gr'); };
-const editP = t => ({ k: 'edit', id: t.id, a: amt(t.a), n: dirName(t), c: t.c, by: t.by, x: t.x || '', rem: true });
+const editP = t => ({ k: 'edit', id: t.id, a: amt(t.a), n: dirName(t), c: t.c, by: t.by, x: t.x || '', rem: true, m: t.m === 'year' ? 'year' : isBig(t) ? 'big' : 'day' });
 function nextToName(skip) {
   const l = calc(S.ci).all.filter(t => t.ip && toSort(t) && !t.wait && !(skip || []).includes(t.id)).sort(order)[0];
   if (l) { stack = []; P = { k: 'name', id: l.id, name: '', c: '', skip: skip || [] }; draw(true); } else close();
@@ -364,7 +426,12 @@ const A = {
   hide() { S.hide = !S.hide; render(); },
   status() { if (S.net === 'ok' || S.net === 'busy') load(); else A.tab({ t: 'settings' }); },
   sync() { if (!S.data) { S.net = 'busy'; render(); } load(); }, allcats() { S.allCats = !S.allCats; render(); },
-  cycles() { open({ k: 'cycles' }); }, cycle(d) { S.ci = +d.i; if (P) close(); render(true); },
+  insTab(d) { S.year = !!d.y; S.more = ''; slide('fade', () => render(true)); }, insMore(d) { S.more = S.more === d.k ? '' : d.k; render(); },
+  cycleCard(d) { open({ k: 'cyc', i: +d.i }); },
+  insCat(d) { drill(() => { S.ci = +d.i; S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); },
+  notBig(d) { const t = byId(d.id); if (!t) return; const to = isBig(t) ? 'day' : autoBig(t) ? '' : 'big'; save({ action: 'edit', id: t.id, mark: to }, () => { t.m = to; }).then(() => { if (P && P.k === 'cyc') draw(); }); draw(); },
+  counts() { const l = ['day', 'big', 'year']; P.m = l[(l.indexOf(P.m) + 1) % 3]; draw(); },
+  cycles() { open({ k: 'cycles' }); }, cycle(d) { S.ci = +d.i; if (P) close(); S.year = false; render(true); },
   cat(d) { drill(() => { S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); }, place(d) { drill(() => { S.tab = 'activity'; S.find = true; S.q = d.n; S.filter = 'all'; }); },
   tosort() { drill(() => { S.tab = 'activity'; S.filter = 'sort'; S.find = false; S.q = ''; }); }, filter(d) { S.filter = CAT[d.f] && S.filter === d.f ? 'all' : d.f; render(); },
   find() { S.find = !S.find; S.q = ''; render(); if (S.find) $('q').focus(); },
@@ -393,11 +460,12 @@ const A = {
     if (n !== dirName(t)) b.merchant = n;
     if (p.c !== t.c) b.category = p.c;
     if (p.by !== t.by) b.by = p.by;
+    const had = t.m === 'year' ? 'year' : isBig(t) ? 'big' : 'day', mk = p.m === had || t.f || t.r ? null : p.m; if (mk) b.mark = mk;
     if (p.x !== (t.x || '')) b.desc = p.x;
     if (Object.keys(b).length === 2) return close();
     if ((b.merchant || b.category) && !t.ip && !t.f && p.rem) b.remember = true;
     const old = t.n; close();
-    save(b, () => { t.a = val(p.a); if (b.merchant) t.n = n; t.c = p.c; t.by = p.by; t.x = p.x; if (b.remember && b.merchant) S.data.tx.forEach(x => { if (x.n === old && !x.ip && !x.f) x.n = n; }); }, ['Saved']);
+    save(b, () => { t.a = val(p.a); if (b.merchant) t.n = n; t.c = p.c; t.by = p.by; t.x = p.x; if (mk) t.m = mk; if (b.remember && b.merchant) S.data.tx.forEach(x => { if (x.n === old && !x.ip && !x.f) x.n = n; }); }, ['Saved']);
   },
   del(d) {
     const t = byId(d && d.id || P.id); if (t.lk) return toast('Unlink the InstaPay first', null, true); if (P) close();
