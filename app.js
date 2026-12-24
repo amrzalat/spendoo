@@ -17,7 +17,8 @@ const nextMonth = s => { const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.sl
 const r2 = n => Math.round(n * 100) / 100;
 const f0 = n => Math.round(Math.abs(n)).toLocaleString('en-US');
 const f2 = n => Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const hid = s => S.hide ? '••••' : s;
+const OPENED = ['edit', 'name', 'diff', 'purchase', 'split', 'amount']; // a payment you tapped on shows its numbers
+const hid = s => S.hide && !S.peek ? '••••' : s;
 const m0 = n => hid((n < -0.5 ? '−' : '') + f0(n)), m2 = n => hid(f2(n));
 const net = t => t.r ? -t.a : t.a, sum = l => r2(l.reduce((s, t) => s + net(t), 0));
 const bdi = s => `<bdi>${esc(s)}</bdi>`;
@@ -34,7 +35,7 @@ const RING = (() => { const a = (a0, a1, c, k) => { const p = d => [50 + 26.5 * 
   return s => `<svg role="img" aria-label="Spendoo logo" width="${s}" height="${s}" viewBox="0 0 100 100" style="display:block;margin:0 auto"><circle cx="50" cy="50" r="26.5" fill="none" stroke="#3A3A3C" stroke-width="15"/><g class="rg">${a(-72, 30, '#4C8DFF', 'r1')}${a(68, 122, '#FFC043', 'r2')}${a(160, 184, '#FF5F87', 'r3')}</g></svg>`; })();
 
 // ---------------------------------------------------------------- state
-const S = { tab: 'home', ci: -1, hide: store.get('hide') === '1', me: store.get('me') || 'Amr', key: store.get('key'), data: null, at: 0, net: 'busy', why: '', q: '', find: false, filter: 'all', pending: 0 };
+const S = { tab: 'home', ci: -1, hide: true, me: store.get('me') || 'Amr', key: store.get('key'), data: null, at: 0, net: 'busy', why: '', q: '', find: false, filter: 'all', pending: 0 };
 let cyc = [];
 
 function build() {
@@ -152,18 +153,20 @@ const V = {
     const seg = (n, col) => n > 0 ? `<i style="width:${w(n)}%;background:var(--${col})"></i>` : '';
     const lg = (l, col, n, a) => `<${a ? 'button data-a="held"' : 'div'}><span class="k"><i style="background:var(--${col})"></i>${l}</span><span class="v" style="display:block">${m0(n)}</span></${a ? 'button' : 'div'}>`;
     let h = head('Spendoo', when(c) + stat, `<button class="rb" data-a="hide" aria-label="${S.hide ? 'Show' : 'Hide'} amounts">${ico(S.hide ? 'eyeoff' : 'eye', 20)}</button>`);
-    h += `<div class="hero"><div class="mu" style="font-weight:500">${k.live ? (k.left < 0 ? 'Over by' : 'Left to spend') : 'Left at the end'}</div><div class="big${k.left < 0 ? ' rd' : ''}">${k.left < 0 && k.live ? hid(f0(k.left)) : m0(k.left)}</div><div class="s13 mu" style="margin-top:2px">of ${m0(c.salary)} salary</div>
+    h += `<div class="hero"><div class="mu" style="font-weight:500">${k.live ? (k.left < 0 ? 'Over by' : 'Left to spend') : 'Left at the end'}</div><div class="big${k.left < 0 ? ' rd' : ''}" data-a="hide">${k.left < 0 && k.live ? hid(f0(k.left)) : m0(k.left)}</div><div class="s13 mu" style="margin-top:2px">of ${m0(c.salary)} salary</div>
       <div class="bar" role="img" aria-label="Fixed ${Math.round(w(k.fixed))}%, held ${Math.round(w(k.held))}%, spent ${Math.round(w(k.spent))}% of salary">${seg(k.fixed, 'fx')}${seg(k.held, 'hd')}${seg(k.spent, 'sp')}<i style="flex:1;background:var(--ln)"></i></div>
       <div class="lg">${lg('Fixed', 'fx', k.fixed)}${lg(k.live ? 'Held ›' : 'Held', 'hd', k.held, k.live)}${lg('Spent', 'sp', k.spent)}</div></div>`;
-    h += k.live ? `<div class="strip"><div><span class="s12 mu">Per day</span><b>${m0(k.per)}</b></div><div><span class="s12 mu">Today</span><b class="${k.today > (k.left + k.today) / Math.max(k.days - k.n + 1, 1) ? 'rd' : ''}">${m0(k.today)}</b></div><div><span class="s12 mu">Day</span><b>${k.n} of ${Math.max(k.days, k.n)}</b></div></div>`
-      : `<div class="strip"><div><span class="s12 mu">Per day</span><b>${m0(k.spent / k.days)}</b></div><div><span class="s12 mu">Days</span><b>${k.days}</b></div><div><span class="s12 mu">Items</span><b>${k.all.length}</b></div></div>`;
+    h += k.live ? `<div class="mini-s"><span>Per day<b>${m0(k.per)}</b></span><span>Today<b class="${k.today > (k.left + k.today) / Math.max(k.days - k.n + 1, 1) ? 'rd' : ''}">${m0(k.today)}</b></span><span>Day<b>${k.n} of ${Math.max(k.days, k.n)}</b></span></div>`
+      : `<div class="mini-s"><span>Per day<b>${m0(k.spent / k.days)}</b></span><span>Days<b>${k.days}</b></span><span>Items<b>${k.all.length}</b></span></div>`;
     if (ip.length) h += `<button class="nag" data-a="nameNext"><span class="am">${ico('pay')}</span><span class="g">Name ${ip.length} InstaPay transfer${ip.length > 1 ? 's' : ''}</span><span>${m0(ip.reduce((s, t) => s + t.a, 0))}</span><span class="am">›</span></button>`;
     else if (oth.length) h += `<button class="nag" data-a="tosort"><span class="am">${ico('q')}</span><span class="g">Sort ${oth.length} payment${oth.length > 1 ? 's' : ''}</span><span class="am">›</span></button>`;
-    h += `<div class="sec"><h2>Categories</h2><span class="s12 mu">${k.prev ? (k.live ? 'vs same days last cycle' : 'vs the cycle before') : ''}</span></div><div style="margin-top:4px">`;
+    const fl = k.all.filter(t => t.f).sort((x, y) => y.a - x.a);
+    if (fl.length) h += `<div class="sec" style="margin-top:16px"><h2>Fixed payments</h2><span class="s13 b">${m0(k.fixed)}</span></div><div style="margin-top:2px">${fl.map(t => `<button class="fx" data-a="open" data-id="${esc(t.id)}">${tile(t.c, 32)}<span class="g el"><span class="n">${bdi(t.n)}</span><span class="s">${t.lk ? 'linked' : fixedOf(t) && fixedOf(t).how === 'instapay' && k.live ? 'not linked yet' : ''}</span></span><span class="b" style="font-size:15px">${t.r ? hid('+' + f0(t.a)) : m0(t.a)}</span></button>`).join('')}</div>`;
+    h += `<div class="sec" style="margin-top:14px"><h2>Categories</h2><span class="s12 mu">${k.prev ? (k.live ? 'vs same days last cycle' : 'vs the cycle before') : ''}</span></div><div style="margin-top:4px">`;
     const show = S.allCats ? cats : cats.slice(0, 4);
     h += show.map(([n, a]) => `<button class="cat" data-a="cat" data-c="${esc(n)}">${tile(n, 34)}<span class="g"><span class="n el" style="display:block">${esc(n)}</span><span class="l" style="display:block;width:${Math.max(a / top * 100, 2)}%;background:${cat(n)[0]}"></span></span><span class="b" style="font-size:15px">${m0(a)}</span>${pct(a, pv[n])}</button>`).join('') || '<div class="empty">Nothing spent yet this cycle.</div>';
     if (cats.length > 4) h += `<div class="sec" style="margin-top:2px"><span></span><button data-a="allcats">${S.allCats ? 'Show less' : `${cats.length - 4} more`}</button></div>`;
-    h += `</div><div class="sec" style="margin-top:12px"><h2>Latest</h2><button data-a="tab" data-t="activity">See all ›</button></div><div>${k.all.filter(t => !t.f).sort(order).slice(0, 3).map(t => row(t)).join('')}</div>`;
+    h += `</div><div class="sec" style="margin-top:12px"><h2>Latest</h2><button data-a="tab" data-t="activity">See all ›</button></div><div>${k.all.filter(t => !t.f).sort(order).slice(0, 2).map(t => row(t)).join('')}</div>`;
     return h;
   },
   activity() {
@@ -261,7 +264,7 @@ const noteBox = t => t.raw ? `<div class="note"><div class="row sb mu"><span>Not
 function open(p, keep) { if (keep && P) stack.push(P); else if (!keep) stack = []; P = p; draw(true); }
 function draw(first) {
   const e = $('sheet'); if (!P) return;
-  const y = first ? 0 : e.scrollTop; e.hidden = false; e.innerHTML = PANEL[P.k](P); e.scrollTop = y;
+  const y = first ? 0 : e.scrollTop; e.hidden = false; S.peek = OPENED.includes(P.k); try { e.innerHTML = PANEL[P.k](P); } finally { S.peek = false; } e.scrollTop = y;
   if (!e.classList.contains('on')) { e.getBoundingClientRect(); requestAnimationFrame(() => { e.classList.add('on'); $('dim').classList.add('on'); }); $('view').inert = true; $('tabs').inert = true; }
 }
 function close() { const e = $('sheet'); if (document.activeElement) document.activeElement.blur(); P = null; stack = []; e.style.transform = ''; e.classList.remove('on'); $('dim').classList.remove('on'); $('view').inert = false; $('tabs').inert = false; setTimeout(() => { if (!P) { e.hidden = true; e.innerHTML = ''; } }, 280); }
@@ -353,7 +356,7 @@ const drop = id => { S.data.tx = S.data.tx.filter(t => t.id !== id); };
 // ---------------------------------------------------------------- taps
 const A = {
   tab(d) { S.tab = d.t; S.q = ''; S.find = false; if (d.t !== 'activity' || !d.keep) S.filter = 'all'; render(true); },
-  hide() { S.hide = !S.hide; store.set('hide', S.hide ? '1' : '0'); render(); },
+  hide() { S.hide = !S.hide; render(); },
   status() { if (S.net === 'ok' || S.net === 'busy') load(); else A.tab({ t: 'settings' }); },
   sync() { if (!S.data) { S.net = 'busy'; render(); } load(); }, allcats() { S.allCats = !S.allCats; render(); },
   cycles() { open({ k: 'cycles' }); }, cycle(d) { S.ci = +d.i; if (P) close(); render(true); },
@@ -463,7 +466,7 @@ document.addEventListener('input', e => {
   if (P.k === 'name') { $('sug').innerHTML = sugHtml(P); $('go').disabled = !(P.c && P.name.trim()); }
   if (P.k === 'edit' && i.dataset.i === 'n') { const t = byId(P.id); if (!t.ip && !t.f) $('rem').innerHTML = P.c !== t.c || (P.n.trim() && P.n.trim() !== t.n) ? remHtml(P, t) : ''; }
   const part = { rules: 'rlist', purchase: 'plist' }[P.k];
-  if (part) { const w = document.createElement('div'); w.innerHTML = PANEL[P.k](P); $(part).innerHTML = w.querySelector('#' + part).innerHTML; }
+  if (part) { const w = document.createElement('div'); S.peek = OPENED.includes(P.k); try { w.innerHTML = PANEL[P.k](P); } finally { S.peek = false; } $(part).innerHTML = w.querySelector('#' + part).innerHTML; }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.target.form) e.target.blur();
@@ -486,8 +489,20 @@ document.addEventListener('submit', async e => {
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault())); // no pinch zoom
 if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb < 80) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.key && !S.pending) { if (S.data) { build(); if (!P) render(); } load(); } });
+let away = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (Date.now() - away > 60000) S.hide = true; if (!document.hidden && S.key && !S.pending) { if (S.data) { build(); if (!P) render(); } load(); } });
 setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') load(); }, 60000);
+
+// Some iPhones report a Home Screen app as shorter than the screen by the height of the status bar,
+// which leaves the bottom bar floating too high. Measure it and make up the difference.
+function fit() {
+  const root = document.documentElement, probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);width:0'; document.body.appendChild(probe);
+  const top = probe.offsetHeight; probe.remove();
+  const alone = navigator.standalone === true || matchMedia('(display-mode:standalone)').matches, short = Math.max(screen.height, screen.width) - innerHeight;
+  const gap = alone && innerHeight > innerWidth && top > 20 && Math.abs(short - top) <= 6 ? short : 0;
+  root.style.setProperty('--gap', gap + 'px'); root.style.setProperty('--H', innerHeight + gap + 'px');
+}
+fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); setTimeout(fit, 600);
 
 // ---------------------------------------------------------------- start
 (async () => {
@@ -502,6 +517,10 @@ setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !
     sp.addEventListener('click', () => { if (S.data) go(); });
     setTimeout(() => { if (S.data) go(); else { sp.classList.add('slow'); l.then(() => { render(); go(); }); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 1400);
   }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    let had = !!navigator.serviceWorker.controller; // a new version arrived: use it now unless you're in the middle of something
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !P && !S.pending) location.reload(); had = true; });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  }
 })();
 })();
