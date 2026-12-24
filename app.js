@@ -25,7 +25,7 @@ const bdi = s => `<bdi>${esc(s)}</bdi>`;
 
 const G = { shop: 'M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0', food: 'M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 8h3v10', car: 'M5 16v3M19 16v3M4 16h16v-4l-2-5H6l-2 5zM7 13h1M16 13h1', bill: 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4', fun: 'M4 8h16v3a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4z', pay: 'M7 7h11l-3-3M17 17H6l3 3', kids: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5', gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2-4 2 0 2 4 2 4zM12 7c5 0 5-4 2-4-2 0-2 4-2 4z', save: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3', more: 'M6 12h.01M12 12h.01M18 12h.01',
   smoke: 'M3 14h13v4H3zM19 14v4M17 10c2 0 2-2 0-3s-1-3 1-3', loop: 'M19 8a8 8 0 0 0-14 2M5 5v5h5M5 16a8 8 0 0 0 14-2M19 19v-5h-5', heart: 'M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z', care: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', plane: 'M3 13l18-8-7 16-3-6z', hand: 'M4 8h13l-3-3M20 16H7l3 3', q: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01',
-  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', eyeoff: 'M4 4l16 16M9 5.500A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.500M6 7a17 17 0 0 0-4 5s4 7 10 7a10 10 0 0 0 4-1', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4', x: 'M7 7l10 10M17 7L7 17', plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9H4z', list: 'M4 7h16M4 12h16M4 17h10', bars: 'M5 20V10M12 20V4M19 20v-7', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', split: 'M12 20v-7M12 13L6 7M12 13l6-6M6 11V7h4M18 11V7h-4', back: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5', bin: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', del: 'M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4' };
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', eyeoff: 'M4 4l16 16M9 5.500A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.500M6 7a17 17 0 0 0-4 5s4 7 10 7a10 10 0 0 0 4-1', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4', x: 'M7 7l10 10M17 7L7 17', plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9H4z', list: 'M4 7h16M4 12h16M4 17h10', bars: 'M5 20V10M12 20V4M19 20v-7', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', prev: 'M15 5l-7 7 7 7', tag: 'M4 12V4h8l8 8-8 8zM8 8h.01', split: 'M12 20v-7M12 13L6 7M12 13l6-6M6 11V7h4M18 11V7h-4', back: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5', bin: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', del: 'M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4' };
 const CAT = { 'Shopping': ['#B79CFF', 'shop', 'Shopping'], 'Food & Groceries': ['#FF9F68', 'food', 'Food'], 'Car & Transport': ['#F5C45B', 'car', 'Car'], 'Bills & Utilities': ['#6FB6FF', 'bill', 'Bills'], 'Education': ['#7FE0E6', 'kids', 'Education'], 'Entertainment': ['#FF85B3', 'fun', 'Fun'], 'Gifts & Family': ['#FF9FB0', 'gift', 'Gifts'],
   'Healthcare': ['#FF8A8A', 'heart', 'Health'], 'Personal Care': ['#E6A3D8', 'care', 'Care'], 'Subscriptions': ['#A9B4FF', 'loop', 'Subs'], 'IQOS': ['#D7B98C', 'smoke', 'IQOS'], 'Travel': ['#7FD4B8', 'plane', 'Travel'], 'Car Loan': ['#F5C45B', 'car', 'Car loan'], 'Loans & IOUs': ['#C9C27A', 'hand', 'Loans'], 'My savings': ['#5EE6A8', 'save', 'Savings'], 'Uncategorized': ['#98989F', 'q', 'Not sorted'] };
 const cat = c => CAT[c] || CAT.Uncategorized;
@@ -35,7 +35,7 @@ const RING = (() => { const a = (a0, a1, c, k) => { const p = d => [50 + 26.5 * 
   return s => `<svg role="img" aria-label="Spendoo logo" width="${s}" height="${s}" viewBox="0 0 100 100" style="display:block;margin:0 auto"><circle cx="50" cy="50" r="26.5" fill="none" stroke="#3A3A3C" stroke-width="15"/><g class="rg">${a(-72, 30, '#4C8DFF', 'r1')}${a(68, 122, '#FFC043', 'r2')}${a(160, 184, '#FF5F87', 'r3')}</g></svg>`; })();
 
 // ---------------------------------------------------------------- state
-const S = { tab: 'home', ci: -1, hide: true, me: store.get('me') || 'Amr', key: store.get('key'), data: null, at: 0, net: 'busy', why: '', q: '', find: false, filter: 'all', pending: 0 };
+const S = { tab: 'home', ci: -1, hide: true, me: store.get('me') || 'Amr', key: store.get('key'), data: null, at: 0, trail: [], lockOn: !!store.get('face'), lockMin: +(store.get('lockmin') || 1), locked: false, net: 'busy', why: '', q: '', find: false, filter: 'all', pending: 0 };
 let cyc = [];
 
 function build() {
@@ -125,7 +125,7 @@ function statusHtml(long) {
 function status() { document.querySelectorAll('[data-st]').forEach(e => { e.innerHTML = statusHtml(e.dataset.st === 'long'); }); }
 
 // ---------------------------------------------------------------- pieces
-const head = (t, sub, btn = '') => `<div class="head"><div class="g"><h1>${t}</h1><div class="sub">${sub}</div></div>${btn}</div>`;
+const head = (t, sub, btn = '') => `<div class="head">${S.trail.length ? `<button class="bk" data-a="goBack" aria-label="Back">${ico('prev', 24, 2.2)}</button>` : ''}<div class="g"><h1>${t}</h1><div class="sub">${sub}</div></div>${btn}</div>`;
 const when = c => `<button data-a="cycles" aria-label="Choose a cycle">${range(c)} ⌄</button>`;
 const stat = '<button data-a="status" data-st="short">' + '</button>';
 function row(t, showDay) {
@@ -138,7 +138,7 @@ function row(t, showDay) {
   if (back) bits.push(back >= t.a - .01 ? 'Refunded' : 'Partly refunded');
   if (t.of) bits.push('refund');
   if (t.x) bits.push(esc(t.x));
-  return `<button class="tx${t.wait ? ' wait' : ''}" data-a="open" data-id="${esc(t.id)}">${tile(t.ip && t.c === 'Uncategorized' ? 'pay' : t.c)}<span class="in"><span class="g"><span class="n el" style="display:block">${bdi(dirName(t))}</span><span class="s el" style="display:block">${bits.join(' · ')}</span></span><span class="a${toSort(t) ? ' am' : t.r ? ' gr' : ''}">${t.r ? hid('+' + f2(t.a)) : m2(t.a)}</span></span></button>`;
+  return `<div class="swp" data-id="${esc(t.id)}"><div class="acts" aria-hidden="true"><button tabindex="-1" data-a="swCat" data-id="${esc(t.id)}">${ico(t.ip && toSort(t) ? 'pay' : 'tag', 18)}${t.ip && toSort(t) ? 'Name' : 'Category'}</button><button tabindex="-1" data-a="swDel" data-id="${esc(t.id)}">${ico('bin', 18)}Delete</button></div><button class="tx${t.wait ? ' wait' : ''}" data-a="open" data-id="${esc(t.id)}">${tile(t.ip && t.c === 'Uncategorized' ? 'pay' : t.c)}<span class="in"><span class="g"><span class="n el" style="display:block">${bdi(dirName(t))}</span><span class="s el" style="display:block">${bits.join(' · ')}</span></span><span class="a${toSort(t) ? ' am' : t.r ? ' gr' : ''}">${t.r ? hid('+' + f2(t.a)) : m2(t.a)}</span></span></button></div>`;
 }
 const fixedOf = t => S.data.fixed.find(f => f.id === t.f);
 const refundsOf = id => r2(S.data.tx.reduce((s, t) => t.of === id ? s + t.a : s, 0));
@@ -166,7 +166,7 @@ const V = {
     const show = S.allCats ? cats : cats.slice(0, 4);
     h += show.map(([n, a]) => `<button class="cat" data-a="cat" data-c="${esc(n)}">${tile(n, 34)}<span class="g"><span class="n el" style="display:block">${esc(n)}</span><span class="l" style="display:block;width:${Math.max(a / top * 100, 2)}%;background:${cat(n)[0]}"></span></span><span class="b" style="font-size:15px">${m0(a)}</span>${pct(a, pv[n])}</button>`).join('') || '<div class="empty">Nothing spent yet this cycle.</div>';
     if (cats.length > 4) h += `<div class="sec" style="margin-top:2px"><span></span><button data-a="allcats">${S.allCats ? 'Show less' : `${cats.length - 4} more`}</button></div>`;
-    h += `</div><div class="sec" style="margin-top:12px"><h2>Latest</h2><button data-a="tab" data-t="activity">See all ›</button></div><div>${k.all.filter(t => !t.f).sort(order).slice(0, 2).map(t => row(t)).join('')}</div>`;
+    h += `</div><div class="sec" style="margin-top:12px"><h2>Latest</h2><button data-a="seeAll">See all ›</button></div><div>${k.all.filter(t => !t.f).sort(order).slice(0, 2).map(t => row(t)).join('')}</div>`;
     return h;
   },
   activity() {
@@ -201,6 +201,7 @@ const V = {
     if (S.net === 'bad' || S.net === 'off') h += `<div class="warn"><div class="b">${S.net === 'off' ? 'No internet' : S.why === 'key' ? 'The key is wrong' : 'Google didn’t answer'}</div><div class="s13 mu" style="margin-top:3px">${S.net === 'off' ? 'You’re seeing your last numbers. Changes are paused until you’re back.' : S.why === 'key' ? 'Type it again and it will reconnect.' : 'You’re seeing your last numbers. Try again in a moment.'}</div><button class="cta alt" data-a="${S.why === 'key' ? 'key' : 'sync'}">${S.why === 'key' ? 'Check the key' : 'Try again'}</button></div>`;
     h += `<div class="sec"><h2>Fixed payments</h2><button class="gr" data-a="fixed">+ Add</button></div><div class="grp">${D.fixed.map(f => `<button class="sr" data-a="fixed" data-id="${esc(f.id)}">${tile(f.category, 34)}<span class="g"><span class="n el" style="display:block">${bdi(f.name)}</span><span class="s" style="display:block">${f.how === 'instapay' ? 'You link the InstaPay yourself' : 'Bank account · no message expected'}</span></span><span class="r">${m0(f.amount)}</span><span class="ch" style="margin:0">›</span></button>`).join('') || '<div class="empty" style="padding:20px">None yet</div>'}</div><div class="s12 mu" style="padding:8px 4px 0">Added by themselves when a new salary arrives.</div>`;
     h += `<div class="sec"><h2>Money</h2></div><div class="grp">${sr('Foreign bank fee', 'Added to USD, AED and SAR charges', D.fee + '%', 'fee')}${sr('Category rules', 'Which place goes where', D.rules.length, 'rules')}${sr('Start a new cycle', 'If the salary message didn’t arrive', '', 'salary')}</div>`;
+    h += `<div class="sec"><h2>Face ID</h2></div><div class="grp"><button class="sr" data-a="face" role="switch" aria-checked="${S.lockOn}"><span class="g"><span class="n" style="display:block">Lock Spendoo</span><span class="s" style="display:block">Asks for Face ID to open the app</span></span><span class="sw${S.lockOn ? ' on' : ''}"></span></button>${S.lockOn ? sr('Lock after', 'Counted from when you leave the app', { 0: 'Immediately', 1: '1 minute', 5: '5 minutes' }[S.lockMin], 'lockmin') : ''}</div>`;
     h += `<div class="sec"><h2>This phone</h2></div><div class="grp">${sr('Your name', 'Shown on what you add', esc(S.me), 'me')}${sr('Secret key', 'Saved on this phone only', '', 'key')}</div>`;
     return h;
   }
@@ -355,13 +356,17 @@ const drop = id => { S.data.tx = S.data.tx.filter(t => t.id !== id); };
 
 // ---------------------------------------------------------------- taps
 const A = {
-  tab(d) { S.tab = d.t; S.q = ''; S.find = false; if (d.t !== 'activity' || !d.keep) S.filter = 'all'; render(true); },
+  tab(d) { const same = S.tab === d.t; S.trail = []; S.tab = d.t; S.q = ''; S.find = false; if (d.t !== 'activity' || !d.keep) S.filter = 'all'; if (same) render(true); else slide('fade', () => render(true)); },
+  seeAll() { drill(() => { S.tab = 'activity'; S.filter = 'all'; S.find = false; S.q = ''; }); },
+  goBack() { const b = S.trail.pop(); if (!b) return; slide('back', () => { Object.assign(S, b.s); render(true); $('view').scrollTop = b.y; }); },
+  swCat(d) { const t = byId(d.id); shut(); if (!t || t.wait) return; if (t.ip && !t.f && toSort(t)) return open({ k: 'name', id: t.id, name: '', c: '', one: true }); open({ k: 'cats', on: t.c, sub: bdi(dirName(t)), quick: t.id }); },
+  swDel(d) { shut(); const t = byId(d.id); if (t && !t.wait) A.del({ id: t.id }); },
   hide() { S.hide = !S.hide; render(); },
   status() { if (S.net === 'ok' || S.net === 'busy') load(); else A.tab({ t: 'settings' }); },
   sync() { if (!S.data) { S.net = 'busy'; render(); } load(); }, allcats() { S.allCats = !S.allCats; render(); },
   cycles() { open({ k: 'cycles' }); }, cycle(d) { S.ci = +d.i; if (P) close(); render(true); },
-  cat(d) { S.tab = 'activity'; S.filter = d.c; render(true); }, place(d) { S.tab = 'activity'; S.find = true; S.q = d.n; S.filter = 'all'; render(true); },
-  tosort() { S.tab = 'activity'; S.filter = 'sort'; render(true); }, filter(d) { S.filter = CAT[d.f] && S.filter === d.f ? 'all' : d.f; render(); },
+  cat(d) { drill(() => { S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); }, place(d) { drill(() => { S.tab = 'activity'; S.find = true; S.q = d.n; S.filter = 'all'; }); },
+  tosort() { drill(() => { S.tab = 'activity'; S.filter = 'sort'; S.find = false; S.q = ''; }); }, filter(d) { S.filter = CAT[d.f] && S.filter === d.f ? 'all' : d.f; render(); },
   find() { S.find = !S.find; S.q = ''; render(); if (S.find) $('q').focus(); },
   open(d) { const t = byId(d.id); if (!t || t.wait) return; open(t.ip && !t.f && toSort(t) ? { k: 'name', id: t.id, name: '', c: '', one: true } : editP(t)); },
   nameNext() { nextToName(); }, close, back,
@@ -370,7 +375,7 @@ const A = {
   addCat(d) { if (d.c === '+') return open({ k: 'cats', on: P.c, set: 'c' }, true); P.c = d.c; draw(); },
   pickCat() { open({ k: 'cats', on: P.c, set: 'c', sub: bdi(P.n) }, true); }, nameCat() { open({ k: 'cats', on: P.c, set: 'c' }, true); }, fixedCat() { open({ k: 'cats', on: P.c, set: 'c' }, true); }, ruleCat() { open({ k: 'cats', on: P.c, set: 'c' }, true); },
   partCat(d) { P.on = Math.min(+d.i2, P.parts.length - 2); open({ k: 'cats', on: P.parts[+d.i2].c, part: +d.i2 }, true); },
-  catPick(d) { const c = P; P = stack.pop(); if (c.part !== undefined) P.parts[c.part].c = d.c; else P[c.set] = d.c; draw(true); },
+  catPick(d) { const c = P; if (c.quick) { const t = byId(c.quick); close(); if (t && t.c !== d.c) save({ action: 'edit', id: t.id, category: d.c }, () => { t.c = d.c; }, ['Moved to ' + d.c]); return; } P = stack.pop(); if (c.part !== undefined) P.parts[c.part].c = d.c; else P[c.set] = d.c; draw(true); },
   amount() { const t = byId(P.id); open({ k: 'amount', a: amt(val(P.a)), c: P.c, title: bdi(P.n), sub: t.fx ? esc(t.fx.split(' @')[0]) + ' · estimated with ' + S.data.fee + '% fee' : 'Change the amount', hint: 'First tap replaces it', set: 'a' }, true); },
   fixedAmt() { open({ k: 'amount', a: amt(val(P.a)), c: P.c || 'Bills & Utilities', title: bdi(P.n || 'Amount'), sub: 'Every cycle', set: 'a' }, true); },
   amountDone() {
@@ -394,8 +399,8 @@ const A = {
     const old = t.n; close();
     save(b, () => { t.a = val(p.a); if (b.merchant) t.n = n; t.c = p.c; t.by = p.by; t.x = p.x; if (b.remember && b.merchant) S.data.tx.forEach(x => { if (x.n === old && !x.ip && !x.f) x.n = n; }); }, ['Saved']);
   },
-  del() {
-    const t = byId(P.id); if (t.lk) return toast('Unlink the InstaPay first', null, true); close();
+  del(d) {
+    const t = byId(d && d.id || P.id); if (t.lk) return toast('Unlink the InstaPay first', null, true); if (P) close();
     save({ action: 'remove', id: t.id }, () => drop(t.id), [`${dirName(t)} ${S.hide ? '' : f2(t.a)} deleted`, () => save({ action: 'restore', id: t.id }, () => S.data.tx.push(t), ['Back where it was'])]);
   },
   undo() { const u = S.undo; $('toast').className = ''; if (u) u(); },
@@ -443,9 +448,16 @@ const A = {
   saveRule() { const p = P, w = p.w.trim().toUpperCase(); if (!w || !p.c) return toast('Add a word and a category', null, true); back(); save({ action: 'ruleSave', old: p.old, keyword: w, category: p.c, name: p.n }, () => { const i = S.data.rules.findIndex(r => r[0] === p.old), r = [w, p.c, p.n || w]; if (i < 0) S.data.rules.push(r); else S.data.rules[i] = r; }, ['Saved']); if (P) draw(); },
   ruleDel() { const w = P.old; back(); save({ action: 'ruleRemove', keyword: w }, () => { S.data.rules = S.data.rules.filter(r => r[0] !== w); }, ['Removed']); if (P) draw(); },
   me() { S.me = S.me === 'Amr' ? 'Mai' : 'Amr'; store.set('me', S.me); render(); }, key() { open({ k: 'key' }); },
-  signout() { ['key', 'data', 'at'].forEach(k => store.set(k, null)); S.key = null; S.data = null; S.json = ''; S.keyErr = ''; cyc = []; S.ci = -1; S.tab = 'home'; close(); render(true); }
+  async face() {
+    if (S.lockOn) { if (await faceAsk()) { S.lockOn = false; store.set('face', null); render(); toast('Face ID lock is off'); } else toast('Face ID didn’t confirm, so the lock stays on', null, true); return; }
+    const ok = await faceSet(); if (ok === true) { S.lockOn = true; render(); toast('Face ID lock is on'); } else toast(ok, null, true);
+  },
+  lockmin() { S.lockMin = { 0: 1, 1: 5, 5: 0 }[S.lockMin]; store.set('lockmin', S.lockMin); render(); }, unlock() { unlock(); }, useKey() { lockPage('key'); },
+  signout() { S.lockOn = false; ['key', 'data', 'at', 'face', 'lockmin'].forEach(k => store.set(k, null)); S.key = null; S.data = null; S.json = ''; S.keyErr = ''; cyc = []; S.ci = -1; S.tab = 'home'; close(); render(true); }
 };
 document.addEventListener('click', e => {
+  if (swiped) { swiped = false; return; }
+  if (openRow && !e.target.closest('.acts')) { shut(); return; }
   const k = e.target.closest('[data-k]');
   if (k && P) { if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur(); press(P.k === 'split' ? P.parts[P.on].a : P.a, k.dataset.k); refreshAmt(); return; }
   const b = e.target.closest('[data-a]');
@@ -474,7 +486,8 @@ document.addEventListener('keydown', e => {
   if (P && P.a && e.target.tagName !== 'INPUT' && /^[\d.]$|^Backspace$/.test(e.key) && $('amt')) { press(P.a, e.key === 'Backspace' ? 'del' : e.key); refreshAmt(); }
 });
 document.addEventListener('submit', async e => {
-  e.preventDefault(); const two = e.target.dataset.f === 'key2', i = $(two ? 'key2' : 'key'), v = i.value.trim(); if (!v) return;
+  e.preventDefault(); if (e.target.dataset.f === 'unlock') { if ($('lkey').value.trim() === S.key) unlocked(); else { $('lkey').value = ''; toast('That key isn’t right', null, true); } return; }
+  const two = e.target.dataset.f === 'key2', i = $(two ? 'key2' : 'key'), v = i.value.trim(); if (!v) return;
   const old = S.key; S.key = v; const b = e.target.querySelector('.cta'); b.disabled = true; b.textContent = 'Checking…';
   try {
     const j = await api({ action: 'data' }); store.set('key', v); S.keyErr = ''; S.data = j; S.json = JSON.stringify(j); store.set('data', S.json); S.at = Date.now(); store.set('at', String(S.at)); S.net = 'ok'; S.why = ''; S.ci = -1; build(); if (two) { close(); toast('Connected'); } render(true);
@@ -490,7 +503,12 @@ document.addEventListener('submit', async e => {
 if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb < 80) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
 let away = 0;
-document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (Date.now() - away > 60000) S.hide = true; if (!document.hidden && S.key && !S.pending) { if (S.data) { build(); if (!P) render(); } load(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { away = Date.now(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
+  if (S.lockOn && S.key && away && Date.now() - away >= S.lockMin * 60000) lock();
+  $('cover').hidden = true;
+  if (S.key && !S.pending) { if (S.data) { build(); render(); } load(); }
+});
 setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') load(); }, 60000);
 
 // Some iPhones report a Home Screen app as shorter than the screen by the height of the status bar,
@@ -504,10 +522,86 @@ function fit() {
 }
 fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); setTimeout(fit, 600);
 
+// ---------------------------------------------------------------- moving between screens
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function slide(dir, change) {
+  const v = $('view');
+  if (calm() || !v.animate) return change();
+  const g = v.cloneNode(true), y = v.scrollTop; g.removeAttribute('id'); g.className = 'ghost'; g.setAttribute('aria-hidden', 'true'); g.inert = true; g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  document.querySelectorAll('.ghost').forEach(e => e.remove()); v.before(g); g.scrollTop = y; change();
+  const o = { duration: dir === 'fade' ? 150 : 320, easing: 'cubic-bezier(.2,.8,.2,1)' }, end = () => { g.remove(); v.style.zIndex = ''; g.style.zIndex = ''; };
+  let an;
+  if (dir === 'fade') an = v.animate([{ opacity: 0 }, { opacity: 1 }], o);
+  else if (dir === 'push') { v.style.zIndex = 1; g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-28%)', opacity: .4 }], o); an = v.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], o); }
+  else { g.style.zIndex = 1; v.animate([{ transform: 'translateX(-28%)', opacity: .4 }, { transform: 'none', opacity: 1 }], o); an = g.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], o); }
+  an.onfinish = an.oncancel = end;
+}
+function drill(change) { const { tab, filter, q, find, ci } = S; S.trail.push({ s: { tab, filter, q, find, ci }, y: $('view').scrollTop }); slide('push', () => { change(); render(true); }); }
+
+// ---------------------------------------------------------------- swipes and pull to refresh
+let swiped = false, openRow = null;
+function shut() { if (!openRow) return; const e = openRow; openRow = null; e.querySelector('.tx').style.transform = ''; setTimeout(() => { if (openRow !== e) e.classList.remove('mv'); }, 230); }
+(() => {
+  const v = $('view'), W = 166, pull = $('pull'); let st = null;
+  pull.innerHTML = '<svg width="30" height="30" viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="#3A3A3C" stroke-width="14"/><path d="M50 18A32 32 0 0 1 82 50" fill="none" stroke="#5EE6A8" stroke-width="14" stroke-linecap="round"/></svg>';
+  v.addEventListener('touchstart', e => {
+    swiped = false; if (e.touches.length > 1 || P) { st = null; return; }
+    const t = e.touches[0], row = e.target.closest('.swp'); st = { x: t.clientX, y: t.clientY, row, base: row && row === openRow ? -W : 0, mode: '', top: v.scrollTop <= 0, chips: e.target.closest('.chips') };
+    if (openRow && row !== openRow) { shut(); st.row = null; swiped = true; }
+  }, { passive: true });
+  v.addEventListener('touchmove', e => {
+    if (!st) return; const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (!st.mode) {
+      if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+      const side = Math.abs(dx) > Math.abs(dy) * 1.3 && !st.chips;
+      st.mode = side && st.x < 28 && dx > 0 && S.trail.length ? 'edge' : side && st.row && (dx < 0 || st.base) ? 'row' : !side && dy > 0 && st.top ? 'pull' : 'none';
+      if (st.mode === 'row') { st.row.classList.add('mv'); st.row.querySelector('.tx').classList.add('drag'); }
+    }
+    st.dx = dx; st.dy = dy;
+    if (st.mode === 'row') { if (e.cancelable) e.preventDefault(); swiped = true; const m = Math.min(st.base + dx, 0); st.now = m < -W ? -W + (m + W) * .25 : m; st.row.querySelector('.tx').style.transform = `translateX(${st.now}px)`; }
+    if (st.mode === 'pull') { const k = Math.min(dy / 100, 1); pull.style.opacity = k; pull.firstChild.style.transform = `rotate(${k * 270}deg)`; }
+  }, { passive: false });
+  const end = () => {
+    if (!st) return; const s = st; st = null;
+    if (s.mode === 'row') { const x = s.row.querySelector('.tx'); x.classList.remove('drag'); if (s.now < (s.base ? -W * .75 : -W * .3)) { x.style.transform = `translateX(${-W}px)`; openRow = s.row; } else { openRow = s.row; shut(); } setTimeout(() => { swiped = false; }, 350); }
+    if (s.mode === 'edge' && s.dx > 60) { swiped = true; setTimeout(() => { swiped = false; }, 350); A.goBack(); }
+    if (s.mode === 'pull') { pull.style.opacity = ''; pull.firstChild.style.transform = ''; if (s.dy > 95) { pull.classList.add('go'); const t0 = Date.now(); load().then(() => setTimeout(() => pull.classList.remove('go'), Math.max(500 - (Date.now() - t0), 0))); } }
+  };
+  v.addEventListener('touchend', end); v.addEventListener('touchcancel', end); v.addEventListener('scroll', () => { if (openRow && (!st || st.mode !== 'row')) shut(); }, { passive: true });
+})();
+
+// ---------------------------------------------------------------- Face ID lock
+// Uses a passkey that never leaves the phone's own keychain. It guards the screen; the key itself is still stored on this phone.
+const rnd = n => crypto.getRandomValues(new Uint8Array(n)), b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), unb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function faceSet() {
+  if (!window.PublicKeyCredential || !navigator.credentials) return 'This phone can’t do Face ID in web apps';
+  try {
+    const c = await navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: 'Spendoo', id: location.hostname }, user: { id: rnd(16), name: 'Spendoo lock', displayName: 'Spendoo lock' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' }, timeout: 60000 } });
+    store.set('face', b64(c.rawId)); return store.get('face') ? true : 'This phone wouldn’t save the setting';
+  } catch (e) { return e.name === 'NotAllowedError' ? 'Face ID was cancelled' : 'Face ID couldn’t be set up'; }
+}
+async function faceAsk() {
+  try {
+    const c = await navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: unb(store.get('face')), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } });
+    return !!(new Uint8Array(c.response.authenticatorData)[32] & 4); // 4 = the phone really checked Face ID or passcode
+  } catch (e) { return false; }
+}
+function lockPage(mode) {
+  $('lock').innerHTML = RING(104) + '<div class="name" style="font-size:38px;margin-top:20px">Spendoo</div>' + (mode === 'key'
+    ? '<form data-f="unlock" style="width:100%;display:flex;flex-direction:column;align-items:center"><input id="lkey" type="password" placeholder="Secret key" autocomplete="off" autocapitalize="off" aria-label="Secret key"><button class="cta" style="margin-top:12px">Unlock</button></form><button class="alt2" data-a="unlock">Use Face ID</button>'
+    : `<button class="cta" data-a="unlock">Unlock</button>${mode === 'failed' ? '<button class="alt2" data-a="useKey">Use the secret key instead</button>' : ''}`);
+}
+const freeze = on => { ['view', 'tabs', 'sheet'].forEach(i => { $(i).inert = on || (i !== 'sheet' && !!P); }); };
+function lock() { S.locked = true; S.hide = true; $('lock').hidden = false; lockPage(''); freeze(true); setTimeout(() => { if (S.locked && !document.hidden) unlock(); }, 350); }
+function unlocked() { S.locked = false; $('lock').hidden = true; $('lock').innerHTML = ''; freeze(false); render(); }
+async function unlock() { if (S.asking) return; S.asking = true; const ok = await faceAsk(); S.asking = false; if (ok) unlocked(); else if (S.locked) lockPage('failed'); }
+
 // ---------------------------------------------------------------- start
 (async () => {
   try { const d = JSON.parse(store.get('data') || 'null'); if (d && d.tx && S.key) { S.data = d; S.json = JSON.stringify(d); S.at = +store.get('at') || 0; build(); } } catch (e) {}
-  const sp = $('splash');
+  const sp = $('splash'); $('cover').innerHTML = RING(104).replace(' class="rg"', '').replace(/ class="r\d"/g, '');
+  let fresh = 0; try { fresh = +sessionStorage.getItem('spendoo.ok') || 0; sessionStorage.removeItem('spendoo.ok'); } catch (e) {} // reloaded by an update moments after unlocking
+  if (S.key && S.lockOn && Date.now() - fresh > 8000) lock();
   if (!S.key) { sp.remove(); render(); }
   else {
     sp.innerHTML = RING(220) + '<div class="name up">Spendoo</div>';
@@ -519,7 +613,7 @@ fit(); addEventListener('resize', fit); addEventListener('orientationchange', ()
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     let had = !!navigator.serviceWorker.controller; // a new version arrived: use it now unless you're in the middle of something
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !P && !S.pending) location.reload(); had = true; });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !P && !S.pending && !S.asking) { try { if (!S.locked) sessionStorage.setItem('spendoo.ok', Date.now()); } catch (e) {} location.reload(); } had = true; });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 })();
