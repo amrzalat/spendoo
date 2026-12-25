@@ -207,10 +207,10 @@ const V = {
   activity() {
     const k = calc(S.ci), n = k.all.filter(toSort).length;
     const chip = (id, l) => `<button class="chip${S.filter === id ? ' on' : ''}" data-a="filter" data-f="${esc(id)}" aria-pressed="${S.filter === id}">${l}</button>`;
-    let h = head('Activity', when(k.c) + stat, `<button class="rb" data-a="find" aria-label="Search">${ico(S.find ? 'x' : 'find', 18, 2)}</button>`);
-    if (S.find) h += `<input id="q" type="search" placeholder="Search all cycles" value="${esc(S.q)}" autocomplete="off" style="margin-top:12px">`;
+    let h = head('Activity', when(k.c) + stat, `<button class="rb" data-a="hide" aria-label="${S.hide ? 'Show' : 'Hide'} amounts">${ico(S.hide ? 'eyeoff' : 'eye', 20)}</button>`);
+    const q = S.find ? `<input id="q" type="search" placeholder="Search all cycles" value="${esc(S.q)}" autocomplete="off" style="margin-top:12px">` : '';
     const own = CAT[S.filter] ? chip(S.filter, esc(cat(S.filter)[2]) + ' ✕') : '';
-    h += `<div class="chips">${own}${chip('all', 'All')}${chip('sort', 'To name' + (n ? ' · ' + n : ''))}${chip('fixed', 'Fixed')}${chip('fx', 'Foreign')}${chip('back', 'Money in')}</div><div id="list">${listHtml()}</div>`;
+    h += `<div class="frow"><button class="rb fb${S.find ? ' on' : ''}" data-a="find" aria-label="${S.find ? 'Close search' : 'Search'}">${ico(S.find ? 'x' : 'find', 17, 2)}</button><div class="chips">${own}${chip('all', 'All')}${chip('sort', 'To name' + (n ? ' · ' + n : ''))}${chip('fixed', 'Fixed')}${chip('fx', 'Foreign')}${chip('back', 'Money in')}</div></div>${q}<div id="list">${listHtml()}</div>`;
     return h;
   },
   insights() {
@@ -279,7 +279,7 @@ const V = {
     h += `<div class="sec"><h2>Fixed payments</h2><button class="gr" data-a="fixed">+ Add</button></div><div class="grp">${D.fixed.map(f => `<button class="sr" data-a="fixed" data-id="${esc(f.id)}">${tile(f.category, 34)}<span class="g"><span class="n el" style="display:block">${bdi(f.name)}</span><span class="s" style="display:block">${f.how === 'instapay' ? 'You link the InstaPay yourself' : 'Bank account · no message expected'}</span></span><span class="r">${m0(f.amount)}</span><span class="ch" style="margin:0">›</span></button>`).join('') || '<div class="empty" style="padding:20px">None yet</div>'}</div><div class="s12 mu" style="padding:8px 4px 0">Added by themselves when a new salary arrives.</div>`;
     h += `<div class="sec"><h2>Money</h2></div><div class="grp">${sr('Foreign bank fee', 'Added to USD, AED and SAR charges', D.fee + '%', 'fee')}${sr('Category rules', 'Which place goes where', D.rules.length, 'rules')}${sr('Start a new cycle', 'If the salary message didn’t arrive', '', 'salary')}</div>`;
     h += `<div class="sec"><h2>Face ID</h2></div><div class="grp"><button class="sr" data-a="face" role="switch" aria-checked="${S.lockOn}"><span class="g"><span class="n" style="display:block">Lock Spendoo</span><span class="s" style="display:block">Asks for Face ID to open the app</span></span><span class="sw${S.lockOn ? ' on' : ''}"></span></button>${S.lockOn ? sr('Lock after', 'Counted from when you leave the app', { 0: 'Immediately', 1: '1 minute', 5: '5 minutes' }[S.lockMin], 'lockmin') : ''}</div>`;
-    h += `<div class="sec"><h2>Notifications</h2></div><div class="grp"><button class="sr" data-a="push" role="switch" aria-checked="${!!S.push}"><span class="g"><span class="n" style="display:block">From Spendoo</span><span class="s" style="display:block">Trying it out. Tapping one opens the payment</span></span><span class="sw${S.push ? ' on' : ''}"></span></button>${S.push ? sr('Send a test', 'Arrives in about 10 seconds. Lock your phone', '', 'pushTest') : ''}</div>`;
+    h += `<div class="sec"><h2>Notifications</h2></div><div class="grp"><button class="sr" data-a="push" role="switch" aria-checked="${!!S.push}"><span class="g"><span class="n" style="display:block">From Spendoo</span><span class="s" style="display:block">Salary, InstaPays, payments and refunds</span></span><span class="sw${S.push ? ' on' : ''}"></span></button>${S.push ? sr('Send a test', 'Arrives in about 10 seconds. Lock your phone', '', 'pushTest') : ''}</div>`;
     h += `<div class="sec"><h2>This phone</h2></div><div class="grp">${sr('Your name', 'Shown on what you add', esc(S.me), 'me')}${sr('Secret key', 'Saved on this phone only', '', 'key')}</div>`;
     return h;
   }
@@ -728,7 +728,7 @@ const A = {
     const ok = await faceSet(); if (ok === true) { S.lockOn = true; render(); toast('Face ID lock is on'); } else toast(ok, null, true);
   },
   lockmin() { S.lockMin = { 0: 1, 1: 5, 5: 0 }[S.lockMin]; store.set('lockmin', S.lockMin); render(); }, unlock() { unlock(); }, useKey() { lockPage('key'); },
-  signout() { S.lockOn = false; S.goldData = null; ['key', 'data', 'at', 'gold', 'face', 'lockmin', 'push'].forEach(k => store.set(k, null)); S.key = null; S.data = null; S.json = ''; S.keyErr = ''; cyc = []; S.ci = -1; S.tab = 'home'; close(); render(true); }
+  signout() { S.lockOn = false; S.goldData = null; ['key', 'data', 'at', 'gold', 'face', 'lockmin', 'push', 'pushEnd', 'left'].forEach(k => store.set(k, null)); S.key = null; S.data = null; S.json = ''; S.keyErr = ''; cyc = []; S.ci = -1; S.tab = 'home'; close(); render(true); }
 };
 document.addEventListener('click', e => {
   if (swiped) { swiped = false; return; }
@@ -779,10 +779,13 @@ document.addEventListener('submit', async e => {
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault())); // no pinch zoom
 if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb < 80) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
-let away = 0;
+let away = 0, fresh = false; // fresh: an update is ready for the next time you open the app
+const left = () => { if (S.key && !S.locked) store.set('left', String(Date.now())); };
+addEventListener('pagehide', left);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { away = Date.now(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
+  if (document.hidden) { away = Date.now(); left(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
   if (S.lockOn && S.key && away && Date.now() - away >= S.lockMin * 60000) lock();
+  if (away && Date.now() - away > 18e5 && !P && !S.pending) { if (fresh) return location.reload(); if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); }
   $('cover').hidden = true; tapped(); setTimeout(tapped, 700); setTimeout(tapped, 2500);
   if (S.key && !S.pending) { if (S.data) { build(); render(); } load().then(goldTick); }
 });
@@ -820,7 +823,7 @@ let swiped = false, openRow = null;
 function shut() { if (!openRow) return; const e = openRow; openRow = null; e.querySelector('.tx').style.transform = ''; setTimeout(() => { if (openRow !== e) e.classList.remove('mv'); }, 230); }
 (() => {
   const v = $('view'), W = 166, pull = $('pull'); let st = null;
-  pull.innerHTML = '<svg width="30" height="30" viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="#3A3A3C" stroke-width="14"/><path d="M50 18A32 32 0 0 1 82 50" fill="none" stroke="#5EE6A8" stroke-width="14" stroke-linecap="round"/></svg>';
+  pull.innerHTML = RING(44);
   v.addEventListener('touchstart', e => {
     swiped = false; if (e.touches.length > 1 || P) { st = null; return; }
     const t = e.touches[0], row = e.target.closest('.swp'); st = { x: t.clientX, y: t.clientY, row, base: row && row === openRow ? -W : 0, mode: '', top: v.scrollTop <= 0, chips: e.target.closest('.chips') };
@@ -836,7 +839,7 @@ function shut() { if (!openRow) return; const e = openRow; openRow = null; e.que
     }
     st.dx = dx; st.dy = dy;
     if (st.mode === 'row') { if (e.cancelable) e.preventDefault(); swiped = true; const m = Math.min(st.base + dx, 0); st.now = m < -W ? -W + (m + W) * .25 : m; st.row.querySelector('.tx').style.transform = `translateX(${st.now}px)`; }
-    if (st.mode === 'pull') { const k = Math.min(dy / 100, 1); pull.style.opacity = k; pull.firstChild.style.transform = `rotate(${k * 270}deg)`; }
+    if (st.mode === 'pull') { const k = Math.min(dy / 100, 1); pull.style.opacity = Math.min(k * 2, 1); pull.style.setProperty('--k', k); pull.firstChild.style.transform = `rotate(${k * 100 - 100}deg)`; }
   }, { passive: false });
   const end = () => {
     if (!st) return; const s = st; st = null;
@@ -883,7 +886,7 @@ async function pushOn() {
     const k = await api({ action: 'push', what: 'key' }), r = await navigator.serviceWorker.ready, b = k.key.replace(/-/g, '+').replace(/_/g, '/');
     const old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe();
     const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb(b + '='.repeat((4 - b.length % 4) % 4)) });
-    await api({ action: 'push', what: 'on', ...subBody(s) }); S.push = true; store.set('push', '1'); return true;
+    await api({ action: 'push', what: 'on', ...subBody(s) }); S.push = true; store.set('push', '1'); store.set('pushEnd', s.endpoint); return true;
   } catch (e) { return 'Didn’t work: ' + (e.message || e.name); }
 }
 async function pushOff() { S.push = false; store.set('push', null); try { const s = await pushSub(); if (s) { await api({ action: 'push', what: 'off', ...subBody(s) }).catch(() => {}); await s.unsubscribe(); } } catch (e) {} return true; }
@@ -895,7 +898,7 @@ async function pushTest() {
 async function tapped() { try { const c = await caches.open('spendoo-open'), r = await c.match('id'); if (r) { await c.delete('id'); S.goto = await r.text(); goTo(); } } catch (e) {} }
 async function goTo(again) {
   if (!S.goto || S.locked || !S.key) return;
-  const t = S.data && byId(S.goto); if (!t && !again) { await load(); return goTo(true); }
+  const t = S.data && byId(S.goto); if (!t && !again) { toast('Opening your payment…'); await load(); return goTo(true); }
   S.goto = ''; if (!t) return toast('That payment isn’t here any more', null, true);
   if (P) close(); A.open({ id: t.id });
 }
@@ -903,23 +906,24 @@ async function goTo(again) {
 // ---------------------------------------------------------------- start
 (async () => {
   try { const d = JSON.parse(store.get('data') || 'null'); if (d && d.tx && S.key) { S.data = d; S.json = JSON.stringify(d); S.at = +store.get('at') || 0; build(); } } catch (e) {}
-  const sp = $('splash'); $('cover').innerHTML = RING(104).replace(' class="rg"', '').replace(/ class="r\d"/g, '');
-  let fresh = 0; try { fresh = +sessionStorage.getItem('spendoo.ok') || 0; sessionStorage.removeItem('spendoo.ok'); } catch (e) {} // reloaded by an update moments after unlocking
-  if (S.key && S.lockOn && Date.now() - fresh > 8000) lock();
+  const sp = $('splash'), q = new URLSearchParams(location.search).get('open'), gap = Date.now() - (+store.get('left') || 0);
+  if (S.key && S.lockOn && (gap < 0 || gap >= S.lockMin * 60000)) lock(); // a tapped notification reloads the page; that isn't leaving
   if (!S.key) { sp.remove(); render(); }
   else {
-    sp.innerHTML = RING(220) + '<div class="name up">Spendoo</div>';
+    const quick = S.data && (q || gap < 6e5); // coming back, or opening a payment: no welcome screen
+    if (quick) sp.remove(); else sp.innerHTML = RING(220) + '<div class="name up">Spendoo</div>';
     const off = () => { sp.classList.add('off'); setTimeout(() => sp.remove(), 300); };
     try { S.goldData = JSON.parse(store.get('gold')); } catch (e) {}
     const l = load(); l.then(goldTick); render(); S.push = store.get('push') === '1';
-    const q = new URLSearchParams(location.search).get('open'); if (q) { S.goto = q; history.replaceState(null, '', './'); goTo(); } l.then(async () => { await tapped(); goTo(); });
-    let gone = false; const go = () => { if (!gone) { gone = true; off(); } };
+    if (q) { S.goto = q; history.replaceState(null, '', './'); goTo(); } l.then(async () => { await tapped(); goTo(); });
+    if (S.push) pushSub().then(s => { if (!s) { S.push = false; store.set('push', null); if (S.tab === 'settings') render(); } else if (s.endpoint !== store.get('pushEnd')) api({ action: 'push', what: 'on', ...subBody(s) }).then(() => store.set('pushEnd', s.endpoint)).catch(() => {}); }).catch(() => {});
+    let gone = !!quick; const go = () => { if (!gone) { gone = true; off(); } };
     sp.addEventListener('click', () => { if (S.data) go(); });
     setTimeout(() => { if (S.data) go(); else { sp.classList.add('slow'); l.then(() => { render(); go(); }); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 1400);
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    let had = !!navigator.serviceWorker.controller; // a new version arrived: use it now unless you're in the middle of something
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !P && !S.pending && !S.asking) { try { if (!S.locked) sessionStorage.setItem('spendoo.ok', Date.now()); } catch (e) {} location.reload(); } had = true; });
+    let had = !!navigator.serviceWorker.controller; // a new version arrived: it's used the next time you open the app, never while you're looking
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) fresh = true; had = true; });
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.open) tapped(); });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
