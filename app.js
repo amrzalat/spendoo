@@ -279,6 +279,7 @@ const V = {
     h += `<div class="sec"><h2>Fixed payments</h2><button class="gr" data-a="fixed">+ Add</button></div><div class="grp">${D.fixed.map(f => `<button class="sr" data-a="fixed" data-id="${esc(f.id)}">${tile(f.category, 34)}<span class="g"><span class="n el" style="display:block">${bdi(f.name)}</span><span class="s" style="display:block">${f.how === 'instapay' ? 'You link the InstaPay yourself' : 'Bank account · no message expected'}</span></span><span class="r">${m0(f.amount)}</span><span class="ch" style="margin:0">›</span></button>`).join('') || '<div class="empty" style="padding:20px">None yet</div>'}</div><div class="s12 mu" style="padding:8px 4px 0">Added by themselves when a new salary arrives.</div>`;
     h += `<div class="sec"><h2>Money</h2></div><div class="grp">${sr('Foreign bank fee', 'Added to USD, AED and SAR charges', D.fee + '%', 'fee')}${sr('Category rules', 'Which place goes where', D.rules.length, 'rules')}${sr('Start a new cycle', 'If the salary message didn’t arrive', '', 'salary')}</div>`;
     h += `<div class="sec"><h2>Face ID</h2></div><div class="grp"><button class="sr" data-a="face" role="switch" aria-checked="${S.lockOn}"><span class="g"><span class="n" style="display:block">Lock Spendoo</span><span class="s" style="display:block">Asks for Face ID to open the app</span></span><span class="sw${S.lockOn ? ' on' : ''}"></span></button>${S.lockOn ? sr('Lock after', 'Counted from when you leave the app', { 0: 'Immediately', 1: '1 minute', 5: '5 minutes' }[S.lockMin], 'lockmin') : ''}</div>`;
+    h += `<div class="sec"><h2>Notifications</h2></div><div class="grp"><button class="sr" data-a="push" role="switch" aria-checked="${!!S.push}"><span class="g"><span class="n" style="display:block">From Spendoo</span><span class="s" style="display:block">Trying it out. Tapping one opens the payment</span></span><span class="sw${S.push ? ' on' : ''}"></span></button>${S.push ? sr('Send a test', 'Arrives in about 10 seconds. Lock your phone', '', 'pushTest') : ''}</div>`;
     h += `<div class="sec"><h2>This phone</h2></div><div class="grp">${sr('Your name', 'Shown on what you add', esc(S.me), 'me')}${sr('Secret key', 'Saved on this phone only', '', 'key')}</div>`;
     return h;
   }
@@ -639,6 +640,8 @@ const A = {
   cat(d) { drill(() => { S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); }, place(d) { drill(() => { S.tab = 'activity'; S.find = true; S.q = d.n; S.filter = 'all'; }); },
   tosort() { drill(() => { S.tab = 'activity'; S.filter = 'sort'; S.find = false; S.q = ''; }); }, filter(d) { S.filter = CAT[d.f] && S.filter === d.f ? 'all' : d.f; render(); },
   find() { S.find = !S.find; S.q = ''; render(); if (S.find) $('q').focus(); },
+  async push() { const on = !S.push; toast(on ? 'Turning on…' : 'Turning off…'); const r = await (on ? pushOn() : pushOff()); render(); toast(r === true ? (on ? 'Notifications are on' : 'Notifications are off') : r, null, r !== true); },
+  pushTest() { pushTest(); },
   open(d) { const t = byId(d.id); if (!t || t.wait) return; open(t.ip && !t.f && toSort(t) ? { k: 'name', id: t.id, name: '', c: '', one: true } : editP(t)); },
   nameNext() { nextToName(); }, close, back,
   add() { open({ k: 'add', a: amt(0), c: 'Food & Groceries', n: '', by: S.me, r: 0 }); },
@@ -725,7 +728,7 @@ const A = {
     const ok = await faceSet(); if (ok === true) { S.lockOn = true; render(); toast('Face ID lock is on'); } else toast(ok, null, true);
   },
   lockmin() { S.lockMin = { 0: 1, 1: 5, 5: 0 }[S.lockMin]; store.set('lockmin', S.lockMin); render(); }, unlock() { unlock(); }, useKey() { lockPage('key'); },
-  signout() { S.lockOn = false; S.goldData = null; ['key', 'data', 'at', 'gold', 'face', 'lockmin'].forEach(k => store.set(k, null)); S.key = null; S.data = null; S.json = ''; S.keyErr = ''; cyc = []; S.ci = -1; S.tab = 'home'; close(); render(true); }
+  signout() { S.lockOn = false; S.goldData = null; ['key', 'data', 'at', 'gold', 'face', 'lockmin', 'push'].forEach(k => store.set(k, null)); S.key = null; S.data = null; S.json = ''; S.keyErr = ''; cyc = []; S.ci = -1; S.tab = 'home'; close(); render(true); }
 };
 document.addEventListener('click', e => {
   if (swiped) { swiped = false; return; }
@@ -780,7 +783,7 @@ let away = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { away = Date.now(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
   if (S.lockOn && S.key && away && Date.now() - away >= S.lockMin * 60000) lock();
-  $('cover').hidden = true;
+  $('cover').hidden = true; tapped();
   if (S.key && !S.pending) { if (S.data) { build(); render(); } load().then(goldTick); }
 });
 setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') { load(); goldTick(); } }, 60000);
@@ -867,8 +870,35 @@ function lockPage(mode) {
 }
 const freeze = on => { ['view', 'tabs', 'sheet'].forEach(i => { $(i).inert = on || (i !== 'sheet' && !!P); }); };
 function lock() { S.locked = true; S.hide = true; $('lock').hidden = false; lockPage(''); freeze(true); setTimeout(() => { if (S.locked && !document.hidden) unlock(); }, 350); }
-function unlocked() { S.locked = false; $('lock').hidden = true; $('lock').innerHTML = ''; freeze(false); render(); }
+function unlocked() { setTimeout(goTo); S.locked = false; $('lock').hidden = true; $('lock').innerHTML = ''; freeze(false); render(); }
 async function unlock() { if (S.asking) return; S.asking = true; const ok = await faceAsk(); S.asking = false; if (ok) unlocked(); else if (S.locked) lockPage('failed'); }
+
+// ---------------------------------------------------------------- notifications
+const pushSub = async () => { const r = await navigator.serviceWorker.ready; return r.pushManager ? r.pushManager.getSubscription() : null; };
+const subBody = s => { const j = s.toJSON(); return { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, who: S.me }; };
+async function pushOn() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return 'Open Spendoo from your Home Screen first';
+  try {
+    if (await Notification.requestPermission() !== 'granted') return 'Not allowed. Check iPhone Settings, Notifications, Spendoo';
+    const k = await api({ action: 'push', what: 'key' }), r = await navigator.serviceWorker.ready, b = k.key.replace(/-/g, '+').replace(/_/g, '/');
+    const old = await r.pushManager.getSubscription(); if (old) await old.unsubscribe();
+    const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb(b + '='.repeat((4 - b.length % 4) % 4)) });
+    await api({ action: 'push', what: 'on', ...subBody(s) }); S.push = true; store.set('push', '1'); return true;
+  } catch (e) { return 'Didn’t work: ' + (e.message || e.name); }
+}
+async function pushOff() { S.push = false; store.set('push', null); try { const s = await pushSub(); if (s) { await api({ action: 'push', what: 'off', ...subBody(s) }).catch(() => {}); await s.unsubscribe(); } } catch (e) {} return true; }
+async function pushTest() {
+  toast('Lock your phone now');
+  try { const s = await pushSub(); if (!s) { S.push = false; store.set('push', null); render(); return toast('Turn it on again', null, true); } await api({ action: 'push', what: 'test', ...subBody(s) }); toast('Sent'); } catch (e) { toast('Test failed: ' + (e.message || 'no connection'), null, true); }
+}
+// A tapped notification leaves the payment's id; open it once the app is unlocked and has the payment.
+async function tapped() { try { const c = await caches.open('spendoo-open'), r = await c.match('id'); if (r) { await c.delete('id'); S.goto = await r.text(); goTo(); } } catch (e) {} }
+async function goTo(again) {
+  if (!S.goto || S.locked || !S.key) return;
+  const t = S.data && byId(S.goto); if (!t && !again) { await load(); return goTo(true); }
+  S.goto = ''; if (!t) return toast('That payment isn’t here any more', null, true);
+  if (P) close(); A.open({ id: t.id });
+}
 
 // ---------------------------------------------------------------- start
 (async () => {
@@ -881,7 +911,8 @@ async function unlock() { if (S.asking) return; S.asking = true; const ok = awai
     sp.innerHTML = RING(220) + '<div class="name up">Spendoo</div>';
     const off = () => { sp.classList.add('off'); setTimeout(() => sp.remove(), 300); };
     try { S.goldData = JSON.parse(store.get('gold')); } catch (e) {}
-    const l = load(); l.then(goldTick); render();
+    const l = load(); l.then(goldTick); render(); S.push = store.get('push') === '1';
+    const q = new URLSearchParams(location.search).get('open'); if (q) { S.goto = q; history.replaceState(null, '', './'); } l.then(async () => { await tapped(); goTo(); });
     let gone = false; const go = () => { if (!gone) { gone = true; off(); } };
     sp.addEventListener('click', () => { if (S.data) go(); });
     setTimeout(() => { if (S.data) go(); else { sp.classList.add('slow'); l.then(() => { render(); go(); }); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 1400);
@@ -889,6 +920,7 @@ async function unlock() { if (S.asking) return; S.asking = true; const ok = awai
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     let had = !!navigator.serviceWorker.controller; // a new version arrived: use it now unless you're in the middle of something
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !P && !S.pending && !S.asking) { try { if (!S.locked) sessionStorage.setItem('spendoo.ok', Date.now()); } catch (e) {} location.reload(); } had = true; });
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.open) tapped(); });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 })();
