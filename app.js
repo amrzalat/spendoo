@@ -615,7 +615,7 @@ const drop = id => { S.data.tx = S.data.tx.filter(t => t.id !== id); };
 
 // ---------------------------------------------------------------- taps
 const A = {
-  tab(d) { const same = S.tab === d.t; S.trail = []; S.tab = d.t; S.q = ''; S.find = false; if (d.t !== 'activity' || !d.keep) S.filter = 'all'; if (same) render(true); else slide('fade', () => render(true)); },
+  tab(d) { const same = S.tab === d.t; S.trail = []; S.tab = d.t; S.q = ''; S.find = false; if (d.t !== 'activity' || !d.keep) S.filter = 'all'; if (same) { render(); toTop(); } else slide('fade', () => render(true)); },
   seeAll() { drill(() => { S.tab = 'activity'; S.filter = 'all'; S.find = false; S.q = ''; }); },
   goBack() { const b = S.trail.pop(); if (!b) return; slide('back', () => { Object.assign(S, b.s); render(true); $('view').scrollTop = b.y; }); },
   swCat(d) { const t = byId(d.id); shut(); if (!t || t.wait) return; if (t.ip && !t.f && toSort(t)) return open({ k: 'name', id: t.id, name: '', c: '', one: true }); open({ k: 'cats', on: t.c, sub: bdi(dirName(t)), quick: t.id }); },
@@ -790,7 +790,18 @@ document.addEventListener('submit', async e => {
   const up = () => { if (y0 === null) return; y0 = null; e.classList.remove('drag'); e.style.transform = ''; if (d > 90) close(); };
   e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); })();
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault())); // no pinch zoom
-if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb < 80) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
+// Tapping the clock. iPhone only tells a web app by scrolling the page itself to its top, so the page rests 4 points
+// down and the list follows when it is sent to 0 without a finger, a keyboard or a return to the app causing it.
+const REST = 4, toTop = () => $('view').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+let kbAt = 0, fingerAt = 0, backAt = Date.now(), resting = 0; const rest = () => { if (scrollY !== REST) scrollTo(0, REST); };
+['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(n => document.addEventListener(n, () => { fingerAt = Date.now(); }, { capture: true, passive: true }));
+addEventListener('scroll', () => {
+  const now = Date.now();
+  if (scrollY <= 0 && !P && !S.locked && S.key && S.data && !$('splash') && now - kbAt > 1000 && now - fingerAt > 350 && now - backAt > 800) toTop();
+  clearTimeout(resting); resting = setTimeout(rest, 120);
+}, { passive: true });
+addEventListener('load', rest); rest();
+if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb > 80) kbAt = Date.now(); else rest(); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
 // The welcome screen: when the app opens, and when you come back after 10 minutes. Tap to skip.
 function welcome(ready) {
@@ -804,6 +815,7 @@ let away = 0, beat = 0, fresh = false; // fresh: an update is ready for the next
 const left = () => { if (S.key && !S.locked) store.set('left', String(Date.now())); };
 addEventListener('pagehide', left);
 document.addEventListener('visibilitychange', () => {
+  backAt = Date.now();
   if (document.hidden) { away = Date.now(); left(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
   if (S.lockOn && S.key && away && Date.now() - away >= S.lockMin * 60000) lock();
   if (away && Date.now() - away > 18e5 && !P && !S.pending) { if (fresh) return location.reload(); if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); }
