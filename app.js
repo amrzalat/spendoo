@@ -790,22 +790,19 @@ document.addEventListener('submit', async e => {
   const up = () => { if (y0 === null) return; y0 = null; e.classList.remove('drag'); e.style.transform = ''; if (d > 90) close(); };
   e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); })();
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault())); // no pinch zoom
-// Tapping the clock. iPhone only tells a web app by scrolling the page itself to its top, so the page rests 4 points
-// down and the list follows when it is sent to 0 without a finger, a keyboard or a return to the app causing it.
+// Tap the strip at the very top (just under the clock) to go back up. Only a real tap does it: a short touch that doesn't
+// move. iPhone never tells a web app about a tap on the clock itself.
 const toTop = () => $('view').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-let kbAt = 0, fingerAt = 0, backAt = Date.now(), spot = 4, arming = [];
-// It moves between 4 and 5 every time: iPhone ignores being sent to a place it thinks it's already at, and it also ignores
-// us while its own scroll is still finishing, so this is repeated for a second.
-const typing = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
-const rest = () => { if (typing()) return; spot = spot === 4 ? 5 : 4; scrollTo(0, spot); }, arm = () => { arming.forEach(clearTimeout); arming = [150, 500, 1100].map(t => setTimeout(rest, t)); };
-['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(n => document.addEventListener(n, () => { fingerAt = Date.now(); if (n === 'touchend' || n === 'touchcancel') arm(); }, { capture: true, passive: true }));
-addEventListener('scroll', () => {
-  const now = Date.now();
-  if (scrollY <= 0 && !P && !S.locked && S.key && S.data && !$('splash') && now - kbAt > 1000 && now - fingerAt > 350 && now - backAt > 800) toTop();
-  if (scrollY <= 0) arm();
-}, { passive: true });
-addEventListener('load', rest); rest();
-if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb > 80) kbAt = Date.now(); else if (scrollY > 8 || Date.now() - kbAt < 1000) arm(); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
+let tapAt = null;
+document.addEventListener('touchstart', e => {
+  const t = e.touches[0], lim = parseFloat(getComputedStyle($('view')).paddingTop) + 24;
+  tapAt = e.touches.length === 1 && t.clientY < lim && !P && !S.locked && $('view').scrollTop > 60 && $('view').contains(e.target) ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+}, { capture: true, passive: true });
+document.addEventListener('touchend', e => {
+  const t = e.changedTouches[0], a = tapAt; tapAt = null;
+  if (a && Date.now() - a.at < 400 && Math.hypot(t.clientX - a.x, t.clientY - a.y) < 8) { e.preventDefault(); e.stopPropagation(); toTop(); }
+}, { capture: true, passive: false });
+if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb < 80) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
 // The welcome screen: when the app opens, and when you come back after 10 minutes. Tap to skip.
 function welcome(ready) {
@@ -819,7 +816,6 @@ let away = 0, beat = 0, fresh = false; // fresh: an update is ready for the next
 const left = () => { if (S.key && !S.locked) store.set('left', String(Date.now())); };
 addEventListener('pagehide', left);
 document.addEventListener('visibilitychange', () => {
-  backAt = Date.now();
   if (document.hidden) { away = Date.now(); left(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
   if (S.lockOn && S.key && away && Date.now() - away >= S.lockMin * 60000) lock();
   if (away && Date.now() - away > 18e5 && !P && !S.pending) { if (fresh) return location.reload(); if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); }
