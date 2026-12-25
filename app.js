@@ -790,18 +790,20 @@ document.addEventListener('submit', async e => {
   const up = () => { if (y0 === null) return; y0 = null; e.classList.remove('drag'); e.style.transform = ''; if (d > 90) close(); };
   e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); })();
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault())); // no pinch zoom
-// Tap the strip at the very top (just under the clock) to go back up. Only a real tap does it: a short touch that doesn't
-// move. iPhone never tells a web app about a tap on the clock itself.
-const toTop = () => $('view').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-let tapAt = null;
-document.addEventListener('touchstart', e => {
-  const t = e.touches[0], lim = parseFloat(getComputedStyle($('view')).paddingTop) + 24;
-  tapAt = e.touches.length === 1 && t.clientY < lim && !P && !S.locked && $('view').scrollTop > 60 && $('view').contains(e.target) ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
-}, { capture: true, passive: true });
-document.addEventListener('touchend', e => {
-  const t = e.changedTouches[0], a = tapAt; tapAt = null;
-  if (a && Date.now() - a.at < 400 && Math.hypot(t.clientX - a.x, t.clientY - a.y) < 8) { e.preventDefault(); e.stopPropagation(); toTop(); }
-}, { capture: true, passive: false });
+// The up button: shows when you start scrolling back up, goes away when you scroll down, stop for 3 seconds or reach the top.
+const upB = document.createElement('button'); upB.id = 'up'; upB.setAttribute('aria-label', 'Back to the top');
+upB.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+$('tabs').before(upB);
+let upY = 0, upT = 0, going = 0; const upHide = () => { clearTimeout(upT); upB.classList.remove('on'); };
+const toTop = () => { upHide(); going = Date.now(); $('view').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+upB.addEventListener('click', toTop);
+$('view').addEventListener('scroll', () => {
+  const y = $('view').scrollTop;
+  if (y < 300 || P || Date.now() - going < 900) { upY = y; return upHide(); }
+  if (y > upY) { if (y - upY > 10 || !upB.classList.contains('on')) { upY = y; upHide(); } return; } // upY is the lowest point since you last turned round
+  if (upY - y < 30 && !upB.classList.contains('on')) return;
+  upY = y; upB.classList.add('on'); clearTimeout(upT); upT = setTimeout(upHide, 3000);
+}, { passive: true });
 if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb < 80) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
 // The welcome screen: when the app opens, and when you come back after 10 minutes. Tap to skip.
