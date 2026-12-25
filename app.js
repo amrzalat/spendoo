@@ -792,16 +792,20 @@ document.addEventListener('submit', async e => {
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault())); // no pinch zoom
 // Tapping the clock. iPhone only tells a web app by scrolling the page itself to its top, so the page rests 4 points
 // down and the list follows when it is sent to 0 without a finger, a keyboard or a return to the app causing it.
-const REST = 4, toTop = () => $('view').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-let kbAt = 0, fingerAt = 0, backAt = Date.now(), resting = 0; const rest = () => { if (scrollY !== REST) scrollTo(0, REST); };
-['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(n => document.addEventListener(n, () => { fingerAt = Date.now(); }, { capture: true, passive: true }));
+const toTop = () => $('view').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+let kbAt = 0, fingerAt = 0, backAt = Date.now(), spot = 4, arming = [];
+// It moves between 4 and 5 every time: iPhone ignores being sent to a place it thinks it's already at, and it also ignores
+// us while its own scroll is still finishing, so this is repeated for a second.
+const typing = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
+const rest = () => { if (typing()) return; spot = spot === 4 ? 5 : 4; scrollTo(0, spot); }, arm = () => { arming.forEach(clearTimeout); arming = [150, 500, 1100].map(t => setTimeout(rest, t)); };
+['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(n => document.addEventListener(n, () => { fingerAt = Date.now(); if (n === 'touchend' || n === 'touchcancel') arm(); }, { capture: true, passive: true }));
 addEventListener('scroll', () => {
   const now = Date.now();
   if (scrollY <= 0 && !P && !S.locked && S.key && S.data && !$('splash') && now - kbAt > 1000 && now - fingerAt > 350 && now - backAt > 800) toTop();
-  clearTimeout(resting); resting = setTimeout(rest, 120);
+  if (scrollY <= 0) arm();
 }, { passive: true });
 addEventListener('load', rest); rest();
-if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb > 80) kbAt = Date.now(); else rest(); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
+if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb > 80) kbAt = Date.now(); else if (scrollY > 8 || Date.now() - kbAt < 1000) arm(); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
 // The welcome screen: when the app opens, and when you come back after 10 minutes. Tap to skip.
 function welcome(ready) {
