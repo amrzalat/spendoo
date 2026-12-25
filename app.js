@@ -292,37 +292,38 @@ function loadGold(fresh, price) {
   return goldBusy = p;
 }
 const goldTick = () => { if (S.key && (!S.goldAt || Date.now() - S.goldAt >= 15 * 60000)) loadGold(); };
-const worth = (x, k21) => x.g * k21 * (x.k === 24 ? 8 / 7 : 1);
+const k24 = p => p.k24 || r2(p.k21 * 24 / 21), worth = (x, p) => x.g * (x.k === 24 ? k24(p) : p.k21);
 function goldHtml() {
   const D = S.goldData;
   if (!D) return `<div class="empty">${S.goldWhy ? S.goldWhy + ' Pull down to try again.' : 'Getting the gold price…'}</div>`;
   if (!D.pieces.length) return `<div class="empty">${D.why ? 'Spendoo ' + esc(D.why) + '.' : 'No pieces in your Gold Inventory sheet yet.'}</div>`;
-  const P0 = D.price, k = P0 ? P0.k21 : 0, tot = l => l.reduce((s, x) => s + worth(x, k), 0), paid = l => l.reduce((s, x) => s + x.p, 0), T = D.pieces, v = tot(T), c = paid(T), g = v - c;
+  const P0 = D.price, k = P0 || { k21: 0 }, tot = l => l.reduce((s, x) => s + worth(x, k), 0), paid = l => l.reduce((s, x) => s + x.p, 0), T = D.pieces, v = tot(T), c = paid(T), g = v - c;
   const gain = (n, base) => `<span class="${n < 0 ? 'rd' : 'gr'}">${hid((n < 0 ? '−' : '+') + f0(n) + (base > 0 ? ' · ' + Math.abs(n / base * 100).toFixed(0) + '%' : ''))}</span>`;
-  const day = s => (s.slice(0, 10) === today() ? 'today' : dm(s.slice(0, 10))) + s.slice(10), got = P0 ? iso(P0.at + 72e5) + ' ' + clock(P0.at) : '';
-  const src = !P0 ? 'No price yet' : P0.from === 'You' ? 'Typed by you, ' + day(got) : esc(P0.from) + (P0.site ? ' · updated ' + day(P0.site) : ' · ' + day(got));
-  const warn = P0 && (P0.old || S.goldWhy) ? (S.goldWhy || 'Couldn’t reach the price sites.') + ' This is the last price.' : P0 && P0.from === 'Golden Circle' ? 'Backup price. It’s usually a little higher than shops pay.' : '';
+  const day = s => (s.slice(0, 10) === today() ? 'today' : dm(s.slice(0, 10))) + s.slice(10), got = P0 ? iso(P0.at + 72e5) + ' ' + clock(P0.at) : '', num = n => n % 1 ? f2(n) : f0(n);
+  const src = !P0 ? 'No price yet' : P0.from === 'You' ? 'Typed by you, ' + day(got) : esc(P0.from) + ' · updated ' + day(P0.site || got), oth = P0 && P0.other && P0.other[0];
+  const warn = P0 && (P0.old || S.goldWhy) ? (S.goldWhy || 'Couldn’t reach the price sites.') + ' This is the last price.' : '';
   let h = P0 ? `<div class="card"><div class="s13 mu">If you sold it all now</div><div class="fin" style="font-size:36px">${m0(v)}</div><div class="s13 b" style="margin-top:3px">${gain(g, c)}</div><div class="rule"></div><div class="row sb two2"><span class="s13">You paid</span><b>${m0(c)}</b></div>` : '<div class="card">';
-  h += `<button class="gpr" data-a="goldPrice"><span class="g"><span class="s13" style="display:block;font-weight:400">21k, per gram</span><span class="s12 mu" style="display:block;font-weight:400;margin-top:2px">${src}</span></span><b>${P0 ? (k % 1 ? f2(k) : f0(k)) : 'Type it'}</b><span class="ch">›</span></button>${warn ? `<div class="s12 am" style="margin-top:6px">${warn}</div>` : ''}</div>`;
+  h += [[21, k.k21], [24, P0 ? k24(P0) : 0]].map(([n, v]) => `<button class="gpr" data-a="goldPrice" data-k="${n}"><span class="g s13" style="font-weight:400">${n}k, per gram</span><b>${P0 ? num(v) : 'Type it'}</b><span class="ch">›</span></button>`).join('') + `<div class="s12 mu" style="line-height:1.5;margin-top:4px">${src}${oth ? `<br>${esc(oth.from)} says ${num(oth.k21)} and ${num(oth.k24)}${oth.site ? ' · ' + day(oth.site) : ''}` : ''}</div>${warn ? `<div class="s12 am" style="margin-top:4px">${warn}</div>` : ''}</div>`;
   if (!P0) return h;
-  const pts = D.days.map(([d, x]) => [d, T.filter(y => y.d <= d).reduce((s, y) => s + worth(y, x), 0)]);
+  const pts = D.days.map(([d, x]) => [d, T.filter(y => y.d <= d).reduce((s, y) => s + worth(y, { k21: x }), 0)]);
   if (pts.length > 1) {
     const lo = Math.min(...pts.map(x => x[1])), hi = Math.max(...pts.map(x => x[1])), sp = Math.max(hi - lo, hi * .01), t0 = utc(pts[0][0]), t1 = utc(pts[pts.length - 1][0]) || 1, x = p => (6 + (utc(p[0]) - t0) / Math.max(t1 - t0, 1) * 388).toFixed(1), y = p => (90 - (p[1] - lo) / sp * 76).toFixed(1), z = pts[pts.length - 1], df = z[1] - pts[0][1];
     h += `<div class="sec"><h2>Value over time</h2><span class="s12">${gain(df, 0)}</span></div><svg viewBox="0 0 400 100" width="100%" style="display:block;margin-top:8px" role="img" aria-label="Value of your gold over time"><path d="M${pts.map(p => x(p) + ' ' + y(p)).join('L')}" fill="none" stroke="#F5C45B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(z)}" cy="${y(z)}" r="4.5" fill="#F5C45B"/></svg><div class="row sb s12 mu"><span>${dm(pts[0][0])}</span><span>${dm(z[0])}</span></div>`;
   }
   const gr = {}; T.forEach(x => (gr[x.t] = gr[x.t] || []).push(x));
   const grams = l => +l.reduce((s, x) => s + x.g, 0).toFixed(2);
-  h += `<div class="sec"><h2>Your gold</h2><span class="s12 mu">${T.length} pieces · ${grams(T)} g</span></div>` + Object.entries(gr).sort((a, b) => tot(b[1]) - tot(a[1])).map(([t, l]) => {
-    const open = S.more === t, r = (n, s, w, p) => `<span class="g"><span class="n el">${n}</span><span class="s el">${s}</span></span><span class="r" style="text-align:right">${m0(w)}<span class="s">${gain(w - p, p)}</span></span>`;
-    return `<button class="wh gg" data-a="insMore" data-k="${esc(t)}" aria-expanded="${open}">${tile(l[0].k === 24 ? 'ingot' : 'gold')}${r(esc(t), `${l.length} piece${l.length > 1 ? 's' : ''} · ${grams(l)} g · ${l[0].k}k`, tot(l), paid(l))}<span class="ch" style="margin:0;transform:rotate(${open ? 90 : 0}deg)">›</span></button>` +
-      (open ? `<div class="gp">${l.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(x => `<div class="wh">${r(bdi(x.n || t), `${dm(x.d)} ${x.d.slice(0, 4)} · paid ${m0(x.p)}`, worth(x, k), x.p)}</div>`).join('')}</div>` : '');
-  }).join('');
+  const list = Object.entries(gr).sort((a, b) => tot(b[1]) - tot(a[1])), top = Math.max(tot(list[0][1]), 1), up = (w, p) => { const n = p > 0 ? Math.round((w - p) / p * 100) : 0; return `<span class="pct ${n < 0 ? 'rd' : 'gr'}">${hid((n < 0 ? '−' : '+') + Math.abs(n) + '%')}</span>`; };
+  h += `<div class="sec"><h2>Your gold</h2><span class="s12 mu">vs what you paid</span></div><div style="margin-top:4px">` + list.map(([t, l]) => {
+    const open = S.more === t, w = tot(l), p = paid(l);
+    return `<button class="cat" data-a="insMore" data-k="${esc(t)}" aria-expanded="${open}">${tile(l[0].k === 24 ? 'ingot' : 'gold', 34)}<span class="g"><span class="n el" style="display:block">${esc(t)}<span class="mu" style="font-weight:400"> × ${l.length}</span></span><span class="l" style="display:block;width:${Math.max(w / top * 100, 2)}%;background:#F5C45B"></span></span><span class="b" style="font-size:15px">${m0(w)}</span>${up(w, p)}</button>` +
+      (open ? `<div class="gp"><div class="s12 mu" style="padding:6px 0 2px">${grams(l)} g · paid ${m0(p)} · ${gain(w - p, 0)}</div>${l.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(x => `<div class="wh"><span class="g"><span class="n el">${bdi(x.n || t)}</span><span class="s el">${dm(x.d)} ${x.d.slice(0, 4)} · paid ${m0(x.p)}</span></span><span class="r">${m0(worth(x, k))}</span>${up(worth(x, k), x.p)}</div>`).join('')}</div>` : '');
+  }).join('') + `</div><div class="s12 mu" style="padding-top:8px">${T.length} pieces · ${grams(T)} g</div>`;
   if (T.some(x => !x.g)) h += '<div class="s12 am" style="padding-top:8px">Some pieces have no weight, so they count as 0. Check their type in the sheet.</div>';
   return h + '<div class="s12 mu" style="padding:12px 0;line-height:1.5">An estimate: a shop may take off a little more. To add a piece, add a row in your Gold Inventory sheet.</div>';
 }
-function goldPrice() {
+function goldPrice(n) {
   const P0 = S.goldData && S.goldData.price;
-  open({ k: 'amount', a: amt(P0 ? P0.k21 : 0), c: 'gold', title: '21k, per gram', sub: 'What a shop pays you', hint: 'Used until the next price arrives', done: 'Use this price', on(v) { if (!(v >= 500 && v <= 100000)) return toast('Enter the price of one gram', null, true); close(); loadGold(false, v).then(ok => toast(ok ? 'Price saved' : 'Not saved. ' + S.goldWhy, null, !ok)); } });
+  open({ k: 'amount', a: amt(P0 ? n === 24 ? k24(P0) : P0.k21 : 0), c: 'gold', title: n + 'k, per gram', sub: 'What a shop pays you', hint: 'Used until the next price arrives', done: 'Use this price', on(v) { if (!(v >= 500 && v <= 100000)) return toast('Enter the price of one gram', null, true); close(); loadGold(false, n === 24 ? v * 21 / 24 : v).then(ok => toast(ok ? 'Price saved' : 'Not saved. ' + S.goldWhy, null, !ok)); } });
 }
 function keyPage(err) {
   return `<div class="keyp">${RING(104)}<div class="name up">Spendoo</div><div class="up2"><p class="mu" style="margin-bottom:28px">Enter your secret key. Once per phone, that’s it.</p><form data-f="key"><input id="key" type="password" placeholder="Secret key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Secret key">${err ? `<p class="rd s13" role="alert" style="margin-top:10px">${esc(err)}</p>` : ''}<button class="cta" style="margin-top:12px">Open</button></form></div></div>`;
@@ -470,7 +471,7 @@ const A = {
   hide() { S.hide = !S.hide; render(); },
   status() { if (S.net === 'ok' || S.net === 'busy') load(); else A.tab({ t: 'settings' }); },
   sync() { if (!S.data) { S.net = 'busy'; render(); } load(); }, allcats() { S.allCats = !S.allCats; render(); },
-  insTab(d) { S.year = d.y === '1'; S.gold = d.y === 'g'; S.more = ''; slide('fade', () => render(true)); if (S.gold) goldTick(); }, goldPrice() { goldPrice(); }, insMore(d) { S.more = S.more === d.k ? '' : d.k; render(); },
+  insTab(d) { S.year = d.y === '1'; S.gold = d.y === 'g'; S.more = ''; slide('fade', () => render(true)); if (S.gold) goldTick(); }, goldPrice(d) { goldPrice(+d.k); }, insMore(d) { S.more = S.more === d.k ? '' : d.k; render(); },
   cycleCard(d) { open({ k: 'cyc', i: +d.i }); },
   insCat(d) { drill(() => { S.ci = +d.i; S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); },
   notBig(d) { const t = byId(d.id); if (!t) return; const to = isBig(t) ? 'day' : autoBig(t) ? '' : 'big'; save({ action: 'edit', id: t.id, mark: to }, () => { t.m = to; }).then(() => { if (P && P.k === 'cyc') draw(); }); draw(); },
