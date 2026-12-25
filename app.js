@@ -783,7 +783,7 @@ let away = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { away = Date.now(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
   if (S.lockOn && S.key && away && Date.now() - away >= S.lockMin * 60000) lock();
-  $('cover').hidden = true; tapped();
+  $('cover').hidden = true; tapped(); setTimeout(tapped, 700); setTimeout(tapped, 2500);
   if (S.key && !S.pending) { if (S.data) { build(); render(); } load().then(goldTick); }
 });
 setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') { load(); goldTick(); } }, 60000);
@@ -888,8 +888,8 @@ async function pushOn() {
 }
 async function pushOff() { S.push = false; store.set('push', null); try { const s = await pushSub(); if (s) { await api({ action: 'push', what: 'off', ...subBody(s) }).catch(() => {}); await s.unsubscribe(); } } catch (e) {} return true; }
 async function pushTest() {
-  toast('Lock your phone now');
-  try { const s = await pushSub(); if (!s) { S.push = false; store.set('push', null); render(); return toast('Turn it on again', null, true); } await api({ action: 'push', what: 'test', ...subBody(s) }); toast('Sent'); } catch (e) { toast('Test failed: ' + (e.message || 'no connection'), null, true); }
+  toast('Lock your phone in 3 seconds'); const t0 = Date.now();
+  try { const s = await pushSub(); if (!s) { S.push = false; store.set('push', null); render(); return toast('Turn it on again', null, true); } await api({ action: 'push', what: 'test', ...subBody(s) }); toast('Sent'); } catch (e) { if (e.kind !== 'app' && away > t0) toast('Test sent. Check your notifications'); else toast('Test failed: ' + (e.message || 'no connection'), null, true); }
 }
 // A tapped notification leaves the payment's id; open it once the app is unlocked and has the payment.
 async function tapped() { try { const c = await caches.open('spendoo-open'), r = await c.match('id'); if (r) { await c.delete('id'); S.goto = await r.text(); goTo(); } } catch (e) {} }
@@ -912,7 +912,7 @@ async function goTo(again) {
     const off = () => { sp.classList.add('off'); setTimeout(() => sp.remove(), 300); };
     try { S.goldData = JSON.parse(store.get('gold')); } catch (e) {}
     const l = load(); l.then(goldTick); render(); S.push = store.get('push') === '1';
-    const q = new URLSearchParams(location.search).get('open'); if (q) { S.goto = q; history.replaceState(null, '', './'); } l.then(async () => { await tapped(); goTo(); });
+    const q = new URLSearchParams(location.search).get('open'); if (q) { S.goto = q; history.replaceState(null, '', './'); goTo(); } l.then(async () => { await tapped(); goTo(); });
     let gone = false; const go = () => { if (!gone) { gone = true; off(); } };
     sp.addEventListener('click', () => { if (S.data) go(); });
     setTimeout(() => { if (S.data) go(); else { sp.classList.add('slow'); l.then(() => { render(); go(); }); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 1400);
