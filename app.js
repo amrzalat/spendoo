@@ -100,6 +100,14 @@ const dirName = t => t.ip && (t.n === 'InstaPay Transfer') ? 'InstaPay sent' : t
 // ---------------------------------------------------------------- talking to the Sheet
 class Net extends Error { constructor(kind, msg) { super(msg); this.kind = kind; } }
 async function api(body) {
+  const read = body.action === 'data' || body.action === 'gold' || body.action === 'push', t0 = Date.now();
+  if (!read) body = { ...body, rq: crypto.randomUUID ? crypto.randomUUID() : b64(rnd(18)) }; // lets the script spot a repeat, so asking again never saves twice
+  for (let n = 1; ; n++) {
+    try { return await ask(body); }
+    catch (e) { if (n > 2 || e.kind !== 'server' || body.what === 'test' || document.hidden || Date.now() - t0 > 2e4) throw e; await new Promise(r => setTimeout(r, n * 400)); }
+  }
+}
+async function ask(body) {
   if (!window.SPENDOO_API) throw new Net('server', 'the app is not connected to a Sheet yet');
   if (navigator.onLine === false) throw new Net('offline', 'no internet');
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 45000);
@@ -109,22 +117,27 @@ async function api(body) {
     j = JSON.parse(await r.text());
   } catch (e) { throw new Net(navigator.onLine === false ? 'offline' : 'server', 'Google didn’t answer'); }
   finally { clearTimeout(t); }
+  if (j.lost || body.action === 'data' && j.ok && !j.same && !j.tx) throw new Net('server', 'Google didn’t answer'); // an empty reply
   if (!j.ok) throw new Net(j.error === 'unauthorized' ? 'key' : 'app', j.error || 'something went wrong');
   return j;
 }
 let loading = null;
-function load() {
+// how: 'quiet' = the small check while the app is open, 'fresh' = read the Sheet itself
+function load(how) {
   if (!S.key) return Promise.resolve();
-  if (loading) return loading;
-  S.net = 'busy'; status();
+  if (loading) return how === 'fresh' ? loading.then(() => load('fresh')) : loading;
+  const quiet = how === 'quiet' && S.net === 'ok'; if (!quiet) { S.net = 'busy'; status(); }
   const mark = S.writes;
-  return loading = api({ action: 'data' }).then(j => {
+  return loading = api({ action: 'data', tag: S.data && !S.touched && S.data.tag || undefined, fresh: how === 'fresh' || undefined }).then(j => {
+    S.miss = 0;
     if (S.pending || mark !== S.writes) { S.net = 'ok'; return; } // something changed meanwhile, the next load brings it
+    if (j.same) { S.at = Date.now(); S.net = 'ok'; S.why = ''; store.set('at', String(S.at)); if (S.tab === 'settings' && !quiet) render(); return; }
+    S.touched = false;
     const fresh = JSON.stringify(j) !== S.json; S.at = Date.now(); S.net = 'ok'; S.why = '';
     if (fresh) { S.json = JSON.stringify(j); const wasLast = S.ci === cyc.length - 1; S.data = j; if (wasLast) S.ci = -1; build(); store.set('data', S.json); }
     store.set('at', String(S.at));
     if (fresh || S.tab === 'settings') { if (!$('view').contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') render(); }
-  }).catch(e => { S.net = e.kind === 'offline' ? 'off' : 'bad'; S.why = e.kind; if (!S.data) render(); if (S.tab === 'settings') render(); })
+  }).catch(e => { if (quiet && e.kind === 'server' && (S.miss = (S.miss || 0) + 1) < 3) return; S.net = e.kind === 'offline' ? 'off' : 'bad'; S.why = e.kind; if (!S.data) render(); if (S.tab === 'settings') render(); })
     .finally(() => { loading = null; status(); if (S.again) { S.again = false; load(); } });
 }
 S.writes = 0;
@@ -132,7 +145,7 @@ S.writes = 0;
 async function save(body, change, done) {
   if (S.net === 'off' || navigator.onLine === false) { S.net = 'off'; status(); toast('You’re offline. Nothing was changed.', null, true); return null; }
   const before = JSON.stringify(S.data);
-  S.pending++; S.writes++;
+  S.pending++; S.writes++; S.touched = true;
   if (change) { change(); build(); }
   render(); status();
   try {
@@ -609,7 +622,7 @@ const A = {
   swDel(d) { shut(); const t = byId(d.id); if (t && !t.wait) A.del({ id: t.id }); },
   hide() { S.hide = !S.hide; render(); },
   status() { if (S.net === 'ok' || S.net === 'busy') load(); else A.tab({ t: 'settings' }); },
-  sync() { if (!S.data) { S.net = 'busy'; render(); } load(); }, allcats() { S.allCats = !S.allCats; render(); },
+  sync() { if (!S.data) { S.net = 'busy'; render(); } load('fresh'); }, allcats() { S.allCats = !S.allCats; render(); },
   insTab(d) { S.year = d.y === '1'; S.gold = d.y === 'g'; S.goals = d.y === 'l'; S.more = ''; slide('fade', () => render(true)); if (S.gold) goldTick(); }, goldPrice(d) { goldPrice(+d.k); }, insMore(d) { S.more = S.more === d.k ? '' : d.k; render(); },
   seeGoals() { close(); if (S.tab === 'insights') { S.goals = true; S.gold = S.year = false; return render(true); } drill(() => { S.tab = 'insights'; S.goals = true; S.gold = S.year = false; S.more = ''; }); },
   goal(d) { const g = goalsOf().find(x => x.id === d.id); if (g) open({ k: 'goal', id: g.id, n: g.name, a: amt(g.amount), c: g.category, kind: g.kind, month: g.month, how: g.per ? 'per' : 'by', per: amt(g.per), y: +(g.month || nextPay()).slice(0, 4) }); },
@@ -779,7 +792,7 @@ document.addEventListener('submit', async e => {
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault())); // no pinch zoom
 if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb < 80) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
-let away = 0, fresh = false; // fresh: an update is ready for the next time you open the app
+let away = 0, beat = 0, fresh = false; // fresh: an update is ready for the next time you open the app
 const left = () => { if (S.key && !S.locked) store.set('left', String(Date.now())); };
 addEventListener('pagehide', left);
 document.addEventListener('visibilitychange', () => {
@@ -789,7 +802,7 @@ document.addEventListener('visibilitychange', () => {
   $('cover').hidden = true; tapped(); setTimeout(tapped, 700); setTimeout(tapped, 2500);
   if (S.key && !S.pending) { if (S.data) { build(); render(); } load().then(goldTick); }
 });
-setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') { load(); goldTick(); } }, 60000);
+setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') { load('quiet'); if (++beat % 6 === 0) goldTick(); } }, 10000); // a new payment shows within about 10 seconds
 
 // Some iPhones report a Home Screen app as shorter than the screen by the height of the status bar,
 // which leaves the bottom bar floating too high. Measure it and make up the difference.
@@ -845,7 +858,7 @@ function shut() { if (!openRow) return; const e = openRow; openRow = null; e.que
     if (!st) return; const s = st; st = null;
     if (s.mode === 'row') { const x = s.row.querySelector('.tx'); x.classList.remove('drag'); if (s.now < (s.base ? -W * .75 : -W * .3)) { x.style.transform = `translateX(${-W}px)`; openRow = s.row; } else { openRow = s.row; shut(); } setTimeout(() => { swiped = false; }, 350); }
     if (s.mode === 'edge' && s.dx > 60) { swiped = true; setTimeout(() => { swiped = false; }, 350); A.goBack(); }
-    if (s.mode === 'pull') { pull.style.opacity = ''; pull.firstChild.style.transform = ''; if (s.dy > 95) { pull.classList.add('go'); const t0 = Date.now(); (S.tab === 'insights' && S.gold ? loadGold(true) : load()).then(() => setTimeout(() => pull.classList.remove('go'), Math.max(500 - (Date.now() - t0), 0))); } }
+    if (s.mode === 'pull') { pull.style.opacity = ''; pull.firstChild.style.transform = ''; if (s.dy > 95) { pull.classList.add('go'); const t0 = Date.now(); (S.tab === 'insights' && S.gold ? loadGold(true) : load('fresh')).then(() => setTimeout(() => pull.classList.remove('go'), Math.max(500 - (Date.now() - t0), 0))); } }
   };
   v.addEventListener('touchend', end); v.addEventListener('touchcancel', end); v.addEventListener('scroll', () => { if (openRow && (!st || st.mode !== 'row')) shut(); }, { passive: true });
 })();
