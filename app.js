@@ -23,14 +23,14 @@ const m0 = n => hid((n < -0.5 ? '−' : '') + f0(n)), m2 = n => hid(f2(n));
 const net = t => t.r ? -t.a : t.a, sum = l => r2(l.reduce((s, t) => s + net(t), 0));
 const bdi = s => `<bdi>${esc(s)}</bdi>`;
 
-const G = { shop: 'M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0', food: 'M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 8h3v10', car: 'M5 16v3M19 16v3M4 16h16v-4l-2-5H6l-2 5zM7 13h1M16 13h1', bill: 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4', fun: 'M4 8h16v3a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4z', pay: 'M7 7h11l-3-3M17 17H6l3 3', kids: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5', gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2-4 2 0 2 4 2 4zM12 7c5 0 5-4 2-4-2 0-2 4-2 4z', save: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3', more: 'M6 12h.01M12 12h.01M18 12h.01',
+const G = { coin: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7', ingot: 'M7.5 9h9L20 18H4zM4 18v1.5h16V18', shop: 'M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0', food: 'M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 8h3v10', car: 'M5 16v3M19 16v3M4 16h16v-4l-2-5H6l-2 5zM7 13h1M16 13h1', bill: 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4', fun: 'M4 8h16v3a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4z', pay: 'M7 7h11l-3-3M17 17H6l3 3', kids: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5', gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2-4 2 0 2 4 2 4zM12 7c5 0 5-4 2-4-2 0-2 4-2 4z', save: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3', more: 'M6 12h.01M12 12h.01M18 12h.01',
   smoke: 'M3 14h13v4H3zM19 14v4M17 10c2 0 2-2 0-3s-1-3 1-3', loop: 'M19 8a8 8 0 0 0-14 2M5 5v5h5M5 16a8 8 0 0 0 14-2M19 19v-5h-5', heart: 'M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z', care: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', plane: 'M3 13l18-8-7 16-3-6z', hand: 'M4 8h13l-3-3M20 16H7l3 3', q: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', eyeoff: 'M4 4l16 16M9 5.500A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.500M6 7a17 17 0 0 0-4 5s4 7 10 7a10 10 0 0 0 4-1', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4', x: 'M7 7l10 10M17 7L7 17', plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9H4z', list: 'M4 7h16M4 12h16M4 17h10', bars: 'M5 20V10M12 20V4M19 20v-7', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', prev: 'M15 5l-7 7 7 7', tag: 'M4 12V4h8l8 8-8 8zM8 8h.01', split: 'M12 20v-7M12 13L6 7M12 13l6-6M6 11V7h4M18 11V7h-4', back: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5', bin: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', del: 'M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4' };
 const CAT = { 'Shopping': ['#B79CFF', 'shop', 'Shopping'], 'Food & Groceries': ['#FF9F68', 'food', 'Food'], 'Car & Transport': ['#F5C45B', 'car', 'Car'], 'Bills & Utilities': ['#6FB6FF', 'bill', 'Bills'], 'Education': ['#7FE0E6', 'kids', 'Education'], 'Entertainment': ['#FF85B3', 'fun', 'Fun'], 'Gifts & Family': ['#FF9FB0', 'gift', 'Gifts'],
   'Healthcare': ['#FF8A8A', 'heart', 'Health'], 'Personal Care': ['#E6A3D8', 'care', 'Care'], 'Subscriptions': ['#A9B4FF', 'loop', 'Subs'], 'IQOS': ['#D7B98C', 'smoke', 'IQOS'], 'Travel': ['#7FD4B8', 'plane', 'Travel'], 'Car Loan': ['#F5C45B', 'car', 'Car loan'], 'Loans & IOUs': ['#C9C27A', 'hand', 'Loans'], 'My savings': ['#5EE6A8', 'save', 'Savings'], 'Uncategorized': ['#98989F', 'q', 'Not sorted'] };
 const cat = c => CAT[c] || CAT.Uncategorized;
 const ico = (g, s = 20, w = 1.7) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="${G[g]}"/></svg>`;
-const tile = (c, s = 36) => { const [col, g] = c === 'pay' ? ['#F5C45B', 'pay'] : cat(c); return `<span class="tile" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .32)}px;background:${col}1F;color:${col}">${ico(g, Math.round(s * .53))}</span>`; };
+const tile = (c, s = 36) => { const [col, g] = c === 'pay' ? ['#F5C45B', 'pay'] : c === 'gold' ? ['#F5C45B', 'coin'] : c === 'ingot' ? ['#F5C45B', 'ingot'] : cat(c); return `<span class="tile" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .32)}px;background:${col}1F;color:${col}">${ico(g, Math.round(s * .53))}</span>`; };
 const RING = (() => { const a = (a0, a1, c, k) => { const p = d => [50 + 26.5 * Math.cos(d * Math.PI / 180), 50 + 26.5 * Math.sin(d * Math.PI / 180)].map(n => n.toFixed(2)).join(' '); return `<path class="${k}" pathLength="1" d="M${p(a0)}A26.5 26.5 0 0 1 ${p(a1)}" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round"/>`; };
   return s => `<svg role="img" aria-label="Spendoo logo" width="${s}" height="${s}" viewBox="0 0 100 100" style="display:block;margin:0 auto"><circle cx="50" cy="50" r="26.5" fill="none" stroke="#3A3A3C" stroke-width="15"/><g class="rg">${a(-72, 30, '#4C8DFF', 'r1')}${a(68, 122, '#FFC043', 'r2')}${a(160, 184, '#FF5F87', 'r3')}</g></svg>`; })();
 
@@ -200,7 +200,8 @@ const V = {
   },
   insights() {
     const eye = `<button class="rb" data-a="hide" aria-label="${S.hide ? 'Show' : 'Hide'} amounts">${ico(S.hide ? 'eyeoff' : 'eye', 20)}</button>`, full = cyc.map((c, i) => i).filter(i => cyc[i].end && isFull(i));
-    const tabs = `<div class="top2" role="tablist"><button data-a="insTab" data-y="" role="tab" aria-selected="${!S.year}" class="${S.year ? '' : 'on'}">This cycle</button><button data-a="insTab" data-y="1" role="tab" aria-selected="${!!S.year}" class="${S.year ? 'on' : ''}">Year</button></div>`;
+    const on = S.gold ? 'g' : S.year ? '1' : '', tabs = `<div class="top2" role="tablist">${[['', 'This cycle'], ['1', 'Year'], ['g', 'Gold']].map(([y, n]) => `<button data-a="insTab" data-y="${y}" role="tab" aria-selected="${on === y}" class="${on === y ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    if (S.gold) return head('Insights', '<span>What your gold is worth</span>', eye) + tabs + goldHtml();
     const key = '<span class="key"><span><i style="background:var(--gr)"></i>Day-to-day</span><span><i style="background:#B79CFF"></i>Big</span></span>';
     const secn = (t, r = '') => `<div class="sec"><h2>${t}</h2>${r}</div>`, note = s => `<span class="s12 mu">${s}</span>`;
     const line = (c, n, s, r, a = '') => `<${a ? 'button ' + a : 'div'} class="wh">${tile(c)}<span class="g"><span class="n el">${n}</span><span class="s el">${s}</span></span><span class="r">${r}</span></${a ? 'button' : 'div'}>`;
@@ -279,6 +280,49 @@ function listHtml() {
   l.forEach(t => { const key = t.d + (t.f ? 'f' : ''); let x = g.find(y => y.key === key); if (!x) g.push(x = { key, d: t.d, f: t.f, l: [] }); x.l.push(t); });
   const yr = now.slice(0, 4);
   return g.map(x => `<div class="day"><span>${x.d === now ? 'Today' : x.d === yes ? 'Yesterday' : dm(x.d) + (x.d.slice(0, 4) !== yr ? ' ' + x.d.slice(0, 4) : '')}${x.f ? ' · fixed' : ''}</span><span>${m0(sum(x.l))}</span></div><div>${x.l.map(t => row(t)).join('')}</div>`).join('');
+}
+// ---- gold: pieces from the Gold Inventory sheet, priced at what a shop pays
+let goldBusy = null;
+function loadGold(fresh, price) {
+  if (!S.key) return Promise.resolve();
+  if (goldBusy && price === undefined) return goldBusy;
+  const p = api({ action: 'gold', ...(fresh ? { fresh: 1 } : {}), ...(price ? { price } : {}) }).then(j => { S.goldAt = Date.now(); S.goldWhy = ''; S.goldData = j; store.set('gold', JSON.stringify(j)); return true; })
+    .catch(e => { S.goldAt = Date.now() - 12 * 60000; S.goldWhy = e.kind === 'offline' ? 'You’re offline.' : 'Couldn’t get a new price.'; return false; }) // a failure tries again in 3 minutes
+    .then(ok => { if (goldBusy === p) goldBusy = null; if (S.tab === 'insights' && S.gold && !S.locked) render(); return ok; });
+  return goldBusy = p;
+}
+const goldTick = () => { if (S.key && (!S.goldAt || Date.now() - S.goldAt >= 15 * 60000)) loadGold(); };
+const worth = (x, k21) => x.g * k21 * (x.k === 24 ? 8 / 7 : 1);
+function goldHtml() {
+  const D = S.goldData;
+  if (!D) return `<div class="empty">${S.goldWhy ? S.goldWhy + ' Pull down to try again.' : 'Getting the gold price…'}</div>`;
+  if (!D.pieces.length) return `<div class="empty">${D.why ? 'Spendoo ' + esc(D.why) + '.' : 'No pieces in your Gold Inventory sheet yet.'}</div>`;
+  const P0 = D.price, k = P0 ? P0.k21 : 0, tot = l => l.reduce((s, x) => s + worth(x, k), 0), paid = l => l.reduce((s, x) => s + x.p, 0), T = D.pieces, v = tot(T), c = paid(T), g = v - c;
+  const gain = (n, base) => `<span class="${n < 0 ? 'rd' : 'gr'}">${hid((n < 0 ? '−' : '+') + f0(n) + (base > 0 ? ' · ' + Math.abs(n / base * 100).toFixed(0) + '%' : ''))}</span>`;
+  const day = s => (s.slice(0, 10) === today() ? 'today' : dm(s.slice(0, 10))) + s.slice(10), got = P0 ? iso(P0.at + 72e5) + ' ' + clock(P0.at) : '';
+  const src = !P0 ? 'No price yet' : P0.from === 'You' ? 'Typed by you, ' + day(got) : esc(P0.from) + (P0.site ? ' · updated ' + day(P0.site) : ' · ' + day(got));
+  const warn = P0 && (P0.old || S.goldWhy) ? (S.goldWhy || 'Couldn’t reach the price sites.') + ' This is the last price.' : P0 && P0.from === 'Golden Circle' ? 'Backup price. It’s usually a little higher than shops pay.' : '';
+  let h = P0 ? `<div class="card"><div class="s13 mu">If you sold it all now</div><div class="fin" style="font-size:36px">${m0(v)}</div><div class="s13 b" style="margin-top:3px">${gain(g, c)}</div><div class="rule"></div><div class="row sb two2"><span class="s13">You paid</span><b>${m0(c)}</b></div>` : '<div class="card">';
+  h += `<button class="gpr" data-a="goldPrice"><span class="g"><span class="s13" style="display:block;font-weight:400">21k, per gram</span><span class="s12 mu" style="display:block;font-weight:400;margin-top:2px">${src}</span></span><b>${P0 ? (k % 1 ? f2(k) : f0(k)) : 'Type it'}</b><span class="ch">›</span></button>${warn ? `<div class="s12 am" style="margin-top:6px">${warn}</div>` : ''}</div>`;
+  if (!P0) return h;
+  const pts = D.days.map(([d, x]) => [d, T.filter(y => y.d <= d).reduce((s, y) => s + worth(y, x), 0)]);
+  if (pts.length > 1) {
+    const lo = Math.min(...pts.map(x => x[1])), hi = Math.max(...pts.map(x => x[1])), sp = Math.max(hi - lo, hi * .01), t0 = utc(pts[0][0]), t1 = utc(pts[pts.length - 1][0]) || 1, x = p => (6 + (utc(p[0]) - t0) / Math.max(t1 - t0, 1) * 388).toFixed(1), y = p => (90 - (p[1] - lo) / sp * 76).toFixed(1), z = pts[pts.length - 1], df = z[1] - pts[0][1];
+    h += `<div class="sec"><h2>Value over time</h2><span class="s12">${gain(df, 0)}</span></div><svg viewBox="0 0 400 100" width="100%" style="display:block;margin-top:8px" role="img" aria-label="Value of your gold over time"><path d="M${pts.map(p => x(p) + ' ' + y(p)).join('L')}" fill="none" stroke="#F5C45B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(z)}" cy="${y(z)}" r="4.5" fill="#F5C45B"/></svg><div class="row sb s12 mu"><span>${dm(pts[0][0])}</span><span>${dm(z[0])}</span></div>`;
+  }
+  const gr = {}; T.forEach(x => (gr[x.t] = gr[x.t] || []).push(x));
+  const grams = l => +l.reduce((s, x) => s + x.g, 0).toFixed(2);
+  h += `<div class="sec"><h2>Your gold</h2><span class="s12 mu">${T.length} pieces · ${grams(T)} g</span></div>` + Object.entries(gr).sort((a, b) => tot(b[1]) - tot(a[1])).map(([t, l]) => {
+    const open = S.more === t, r = (n, s, w, p) => `<span class="g"><span class="n el">${n}</span><span class="s el">${s}</span></span><span class="r" style="text-align:right">${m0(w)}<span class="s">${gain(w - p, p)}</span></span>`;
+    return `<button class="wh gg" data-a="insMore" data-k="${esc(t)}" aria-expanded="${open}">${tile(l[0].k === 24 ? 'ingot' : 'gold')}${r(esc(t), `${l.length} piece${l.length > 1 ? 's' : ''} · ${grams(l)} g · ${l[0].k}k`, tot(l), paid(l))}<span class="ch" style="margin:0;transform:rotate(${open ? 90 : 0}deg)">›</span></button>` +
+      (open ? `<div class="gp">${l.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(x => `<div class="wh">${r(bdi(x.n || t), `${dm(x.d)} ${x.d.slice(0, 4)} · paid ${m0(x.p)}`, worth(x, k), x.p)}</div>`).join('')}</div>` : '');
+  }).join('');
+  if (T.some(x => !x.g)) h += '<div class="s12 am" style="padding-top:8px">Some pieces have no weight, so they count as 0. Check their type in the sheet.</div>';
+  return h + '<div class="s12 mu" style="padding:12px 0;line-height:1.5">An estimate: a shop may take off a little more. To add a piece, add a row in your Gold Inventory sheet.</div>';
+}
+function goldPrice() {
+  const P0 = S.goldData && S.goldData.price;
+  open({ k: 'amount', a: amt(P0 ? P0.k21 : 0), c: 'gold', title: '21k, per gram', sub: 'What a shop pays you', hint: 'Used until the next price arrives', done: 'Use this price', on(v) { if (!(v >= 500 && v <= 100000)) return toast('Enter the price of one gram', null, true); close(); loadGold(false, v).then(ok => toast(ok ? 'Price saved' : 'Not saved. ' + S.goldWhy, null, !ok)); } });
 }
 function keyPage(err) {
   return `<div class="keyp">${RING(104)}<div class="name up">Spendoo</div><div class="up2"><p class="mu" style="margin-bottom:28px">Enter your secret key. Once per phone, that’s it.</p><form data-f="key"><input id="key" type="password" placeholder="Secret key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Secret key">${err ? `<p class="rd s13" role="alert" style="margin-top:10px">${esc(err)}</p>` : ''}<button class="cta" style="margin-top:12px">Open</button></form></div></div>`;
@@ -426,12 +470,12 @@ const A = {
   hide() { S.hide = !S.hide; render(); },
   status() { if (S.net === 'ok' || S.net === 'busy') load(); else A.tab({ t: 'settings' }); },
   sync() { if (!S.data) { S.net = 'busy'; render(); } load(); }, allcats() { S.allCats = !S.allCats; render(); },
-  insTab(d) { S.year = !!d.y; S.more = ''; slide('fade', () => render(true)); }, insMore(d) { S.more = S.more === d.k ? '' : d.k; render(); },
+  insTab(d) { S.year = d.y === '1'; S.gold = d.y === 'g'; S.more = ''; slide('fade', () => render(true)); if (S.gold) goldTick(); }, goldPrice() { goldPrice(); }, insMore(d) { S.more = S.more === d.k ? '' : d.k; render(); },
   cycleCard(d) { open({ k: 'cyc', i: +d.i }); },
   insCat(d) { drill(() => { S.ci = +d.i; S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); },
   notBig(d) { const t = byId(d.id); if (!t) return; const to = isBig(t) ? 'day' : autoBig(t) ? '' : 'big'; save({ action: 'edit', id: t.id, mark: to }, () => { t.m = to; }).then(() => { if (P && P.k === 'cyc') draw(); }); draw(); },
   counts() { const l = ['day', 'big', 'year']; P.m = l[(l.indexOf(P.m) + 1) % 3]; draw(); },
-  cycles() { open({ k: 'cycles' }); }, cycle(d) { S.ci = +d.i; if (P) close(); S.year = false; render(true); },
+  cycles() { open({ k: 'cycles' }); }, cycle(d) { S.ci = +d.i; if (P) close(); S.year = S.gold = false; render(true); },
   cat(d) { drill(() => { S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); }, place(d) { drill(() => { S.tab = 'activity'; S.find = true; S.q = d.n; S.filter = 'all'; }); },
   tosort() { drill(() => { S.tab = 'activity'; S.filter = 'sort'; S.find = false; S.q = ''; }); }, filter(d) { S.filter = CAT[d.f] && S.filter === d.f ? 'all' : d.f; render(); },
   find() { S.find = !S.find; S.q = ''; render(); if (S.find) $('q').focus(); },
@@ -521,7 +565,7 @@ const A = {
     const ok = await faceSet(); if (ok === true) { S.lockOn = true; render(); toast('Face ID lock is on'); } else toast(ok, null, true);
   },
   lockmin() { S.lockMin = { 0: 1, 1: 5, 5: 0 }[S.lockMin]; store.set('lockmin', S.lockMin); render(); }, unlock() { unlock(); }, useKey() { lockPage('key'); },
-  signout() { S.lockOn = false; ['key', 'data', 'at', 'face', 'lockmin'].forEach(k => store.set(k, null)); S.key = null; S.data = null; S.json = ''; S.keyErr = ''; cyc = []; S.ci = -1; S.tab = 'home'; close(); render(true); }
+  signout() { S.lockOn = false; S.goldData = null; ['key', 'data', 'at', 'gold', 'face', 'lockmin'].forEach(k => store.set(k, null)); S.key = null; S.data = null; S.json = ''; S.keyErr = ''; cyc = []; S.ci = -1; S.tab = 'home'; close(); render(true); }
 };
 document.addEventListener('click', e => {
   if (swiped) { swiped = false; return; }
@@ -575,9 +619,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { away = Date.now(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
   if (S.lockOn && S.key && away && Date.now() - away >= S.lockMin * 60000) lock();
   $('cover').hidden = true;
-  if (S.key && !S.pending) { if (S.data) { build(); render(); } load(); }
+  if (S.key && !S.pending) { if (S.data) { build(); render(); } load().then(goldTick); }
 });
-setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') load(); }, 60000);
+setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') { load(); goldTick(); } }, 60000);
 
 // Some iPhones report a Home Screen app as shorter than the screen by the height of the status bar,
 // which leaves the bottom bar floating too high. Measure it and make up the difference.
@@ -633,7 +677,7 @@ function shut() { if (!openRow) return; const e = openRow; openRow = null; e.que
     if (!st) return; const s = st; st = null;
     if (s.mode === 'row') { const x = s.row.querySelector('.tx'); x.classList.remove('drag'); if (s.now < (s.base ? -W * .75 : -W * .3)) { x.style.transform = `translateX(${-W}px)`; openRow = s.row; } else { openRow = s.row; shut(); } setTimeout(() => { swiped = false; }, 350); }
     if (s.mode === 'edge' && s.dx > 60) { swiped = true; setTimeout(() => { swiped = false; }, 350); A.goBack(); }
-    if (s.mode === 'pull') { pull.style.opacity = ''; pull.firstChild.style.transform = ''; if (s.dy > 95) { pull.classList.add('go'); const t0 = Date.now(); load().then(() => setTimeout(() => pull.classList.remove('go'), Math.max(500 - (Date.now() - t0), 0))); } }
+    if (s.mode === 'pull') { pull.style.opacity = ''; pull.firstChild.style.transform = ''; if (s.dy > 95) { pull.classList.add('go'); const t0 = Date.now(); (S.tab === 'insights' && S.gold ? loadGold(true) : load()).then(() => setTimeout(() => pull.classList.remove('go'), Math.max(500 - (Date.now() - t0), 0))); } }
   };
   v.addEventListener('touchend', end); v.addEventListener('touchcancel', end); v.addEventListener('scroll', () => { if (openRow && (!st || st.mode !== 'row')) shut(); }, { passive: true });
 })();
@@ -674,7 +718,8 @@ async function unlock() { if (S.asking) return; S.asking = true; const ok = awai
   else {
     sp.innerHTML = RING(220) + '<div class="name up">Spendoo</div>';
     const off = () => { sp.classList.add('off'); setTimeout(() => sp.remove(), 300); };
-    const l = load(); render();
+    try { S.goldData = JSON.parse(store.get('gold')); } catch (e) {}
+    const l = load(); l.then(goldTick); render();
     let gone = false; const go = () => { if (!gone) { gone = true; off(); } };
     sp.addEventListener('click', () => { if (S.data) go(); });
     setTimeout(() => { if (S.data) go(); else { sp.classList.add('slow'); l.then(() => { render(); go(); }); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 1400);

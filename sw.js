@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone so it opens instantly and offline. Your numbers never go through here.
-const V = 'spendoo-4';
+const V = 'spendoo-5';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png',
   'fonts/outfit-latin-600-normal.woff2', 'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-500-normal.woff2', 'fonts/inter-latin-600-normal.woff2',
   'fonts/inter-latin-700-normal.woff2', 'fonts/alexandria-arabic-400-normal.woff2', 'fonts/alexandria-arabic-600-normal.woff2'];
