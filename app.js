@@ -17,7 +17,7 @@ const nextMonth = s => { const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.sl
 const r2 = n => Math.round(n * 100) / 100;
 const f0 = n => Math.round(Math.abs(n)).toLocaleString('en-US');
 const f2 = n => Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const OPENED = ['goal', 'check', 'payGoal', 'edit', 'name', 'diff', 'purchase', 'split', 'amount']; // a payment you tapped on shows its numbers
+const OPENED = ['logo', 'goal', 'check', 'payGoal', 'edit', 'name', 'diff', 'purchase', 'split', 'amount']; // a payment you tapped on shows its numbers
 const hid = s => S.hide && !S.peek ? '••••' : s;
 const m0 = n => hid((n < -0.5 ? '−' : '') + f0(n)), m2 = n => hid(f2(n));
 const net = t => t.r ? -t.a : t.a - Math.min(t.gp || 0, t.a), // gp = what a goal's pot already paid
@@ -82,6 +82,19 @@ function yearly() { // the newest payment of each yearly bill sets the next date
   return Object.values(o).filter(x => x.in > -60).sort((a, b) => a.due < b.due ? -1 : 1);
 }
 const byId = id => S.data.tx.find(t => t.id === id);
+// ---- shop logos: the list of shops lives in your Sheet, the pictures come from Google and are then kept on this phone
+let logoFrom = null, logoList = []; const logoMemo = new Map(), noLogo = new Set();
+function siteOf(name) {
+  const L = (S.data && S.data.logos) || [];
+  if (L !== logoFrom) { logoFrom = L; logoMemo.clear(); logoList = L.map(([k, w]) => [new RegExp('(^|[^\\p{L}\\p{N}])' + k.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'u'), w, k.length]).sort((a, b) => b[2] - a[2]); }
+  const n = String(name || '').toLowerCase(); if (!logoMemo.has(n)) { const x = logoList.find(y => y[0].test(n)); logoMemo.set(n, x ? x[1] : ''); }
+  return logoMemo.get(n);
+}
+const logoTile = (site, c, s = 36) => !site || noLogo.has(site) ? tile(c, s) : `<span class="tile logo" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .32)}px"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(site.replace('#', ''))}&amp;sz=128" alt="" decoding="async" referrerpolicy="no-referrer" data-w="${esc(site)}" data-c="${esc(c)}" data-s="${s}"></span>`;
+const hasFace = t => !t.f && !(t.ip && toSort(t)), face = (t, s) => logoTile(hasFace(t) ? siteOf(t.n) : '', t.c, s);
+function badLogo(i) { noLogo.add(i.dataset.w); const p = i.parentElement; if (p) p.outerHTML = tile(i.dataset.c, +i.dataset.s); if ($('sitesay')) $('sitesay').textContent = 'No logo found there. Try another address.'; }
+document.addEventListener('error', e => { if (e.target.dataset && e.target.dataset.w) badLogo(e.target); }, true);
+document.addEventListener('load', e => { const i = e.target; if (i.dataset && i.dataset.w && i.naturalWidth <= 16 && !i.dataset.w.endsWith('#')) badLogo(i); }, true); // Google's "no logo" globe is 16 wide
 const dirName = t => t.ip && (t.n === 'InstaPay Transfer') ? 'InstaPay sent' : t.n;
 
 // ---------------------------------------------------------------- talking to the Sheet
@@ -159,7 +172,7 @@ function row(t, showDay) {
   if (back) bits.push(back >= t.a - .01 ? 'Refunded' : 'Partly refunded');
   if (t.of) bits.push('refund');
   if (t.x) bits.push(esc(t.x));
-  return `<div class="swp" data-id="${esc(t.id)}"><div class="acts" aria-hidden="true"><button tabindex="-1" data-a="swCat" data-id="${esc(t.id)}">${ico(t.ip && toSort(t) ? 'pay' : 'tag', 18)}${t.ip && toSort(t) ? 'Name' : 'Category'}</button><button tabindex="-1" data-a="swDel" data-id="${esc(t.id)}">${ico('bin', 18)}Delete</button></div><button class="tx${t.wait ? ' wait' : ''}" data-a="open" data-id="${esc(t.id)}">${tile(t.ip && t.c === 'Uncategorized' ? 'pay' : t.c)}<span class="in"><span class="g"><span class="n el" style="display:block">${bdi(dirName(t))}</span><span class="s el" style="display:block">${bits.join(' · ')}</span></span><span class="a${toSort(t) ? ' am' : t.r ? ' gr' : ''}">${t.r ? hid('+' + f2(t.a)) : m2(t.a)}</span></span></button></div>`;
+  return `<div class="swp" data-id="${esc(t.id)}"><div class="acts" aria-hidden="true"><button tabindex="-1" data-a="swCat" data-id="${esc(t.id)}">${ico(t.ip && toSort(t) ? 'pay' : 'tag', 18)}${t.ip && toSort(t) ? 'Name' : 'Category'}</button><button tabindex="-1" data-a="swDel" data-id="${esc(t.id)}">${ico('bin', 18)}Delete</button></div><button class="tx${t.wait ? ' wait' : ''}" data-a="open" data-id="${esc(t.id)}">${t.ip && t.c === 'Uncategorized' ? tile('pay') : face(t)}<span class="in"><span class="g"><span class="n el" style="display:block">${bdi(dirName(t))}</span><span class="s el" style="display:block">${bits.join(' · ')}</span></span><span class="a${toSort(t) ? ' am' : t.r ? ' gr' : ''}">${t.r ? hid('+' + f2(t.a)) : m2(t.a)}</span></span></button></div>`;
 }
 const fixedOf = t => S.data.fixed.find(f => f.id === t.f);
 const refundsOf = id => r2(S.data.tx.reduce((s, t) => t.of === id ? s + t.a : s, 0));
@@ -207,10 +220,10 @@ const V = {
     if (S.gold) return head('Insights', '<span>What your gold is worth</span>', eye) + tabs + goldHtml();
     const key = '<span class="key"><span><i style="background:var(--gr)"></i>Day-to-day</span><span><i style="background:#B79CFF"></i>Big</span></span>';
     const secn = (t, r = '') => `<div class="sec"><h2>${t}</h2>${r}</div>`, note = s => `<span class="s12 mu">${s}</span>`;
-    const line = (c, n, s, r, a = '') => `<${a ? 'button ' + a : 'div'} class="wh">${tile(c)}<span class="g"><span class="n el">${n}</span><span class="s el">${s}</span></span><span class="r">${r}</span></${a ? 'button' : 'div'}>`;
+    const line = (c, n, s, r, a = '', site = '') => `<${a ? 'button ' + a : 'div'} class="wh">${logoTile(site, c)}<span class="g"><span class="n el">${n}</span><span class="s el">${s}</span></span><span class="r">${r}</span></${a ? 'button' : 'div'}>`;
     const bars = (l, h, g) => { const v = l.map(x => [x.d, x.b].map(y => Math.max(y, 0))), mx = Math.max(...v.map(x => x[0] + x[1]), 1); return `<div class="bars" style="height:${h + 38}px;gap:${g}px">${l.map((x, i) => `<button data-a="cycleCard" data-i="${x.i}" aria-label="${x.n} cycle, see what was big"><span>${hid(kk(v[i][0] + v[i][1]).toUpperCase())}</span><i style="height:${v[i][1] / mx * h}px;background:#B79CFF;border-radius:6px 6px 2px 2px"></i><i style="height:${Math.max(v[i][0] / mx * h, 2)}px;background:var(--gr);border-radius:2px 2px 6px 6px"></i><span class="x">${x.n}</span></button>`).join('')}</div>`; };
     const bar = i => ({ ...parts(i), i, n: cyc[i].end ? cycName(i) : 'Now' });
-    const places = l => { const o = {}; l.forEach(t => { const p = o[t.n] = o[t.n] || { a: 0, n: 0, c: t.c }; p.a += net(t); if (!t.r) p.n++; }); return Object.entries(o).filter(x => x[1].a > 0).sort((a, b) => b[1].a - a[1].a); };
+    const places = l => { const o = {}; l.forEach(t => { const p = o[t.n] = o[t.n] || { a: 0, n: 0, c: t.c, f: hasFace(t) }; p.a += net(t); if (!t.r) p.n++; }); return Object.entries(o).filter(x => x[1].a > 0).sort((a, b) => b[1].a - a[1].a); };
     const more = (l, f, k) => l.length > 3 ? `<button data-a="insMore" data-k="${k}">${S.more === k ? 'Less' : 'See all ›'}</button>` : '';
 
     if (S.year) {
@@ -224,7 +237,7 @@ const V = {
         secn('Day-to-day vs big', key) + bars(P12, 120, 4) +
         (l.length > 1 ? `<div class="duo">${[['Lowest', lo], ['Highest', hi]].map(([n, x]) => `<div><span class="s12 mu">${n} · ${x.n}</span><b>${m0(of(x))}</b><span class="s12 mu el">${top(x)}</span></div>`).join('')}</div>` : '') +
         secn('Where it went', more(cs, 0, 'c')) + cs.slice(0, S.more === 'c' ? 99 : 3).map(([c, a]) => line(c, esc(c), Math.round(a / tot * 100) + '% of the year', m0(a))).join('') +
-        secn('Top places', more(pl, 0, 'p')) + pl.slice(0, S.more === 'p' ? 12 : 3).map(([n, p]) => line(p.c, bdi(n), p.n === 1 ? 'Once' : `${p.n} times · ${m0(p.a / p.n)} each`, m0(p.a))).join('');
+        secn('Top places', more(pl, 0, 'p')) + pl.slice(0, S.more === 'p' ? 12 : 3).map(([n, p]) => line(p.c, bdi(n), p.n === 1 ? 'Once' : `${p.n} times · ${m0(p.a / p.n)} each`, m0(p.a), '', p.f ? siteOf(n) : '')).join('');
     }
 
     const k = calc(S.ci), me = parts(S.ci), past = full.filter(i => i < S.ci), six = past.slice(-6);
@@ -447,7 +460,7 @@ function press(a, k) {
 }
 const pad = () => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(k => `<button data-k="${k}"${k === 'del' ? ' aria-label="Delete digit"' : ''}>${k === 'del' ? ico('del', 24) : k}</button>`).join('')}</div>`;
 const amount = (a, sub = '') => `<div class="amt${amtText(a).length > 9 ? ' sm' : ''}${a.fresh ? ' fresh' : ''}" id="amt" aria-live="polite"><span class="v">${amtText(a)}</span><span class="caret"></span>${sub ? `<small>${sub}</small>` : ''}</div>`;
-const sh = (c, t, s) => `<div class="grab"></div><div class="sh">${tile(c, 40)}<div class="g"><h1 class="el">${t}</h1><div class="s12 mu" style="margin-top:2px">${s}</div></div><button class="rb" data-a="${stack.length ? 'back' : 'close'}" aria-label="${stack.length ? 'Back' : 'Close'}">${ico(stack.length ? 'back' : 'x', 18, 2)}</button></div>`;
+const sh = (c, t, s, pic) => `<div class="grab"></div><div class="sh">${pic || tile(c, 40)}<div class="g"><h1 class="el">${t}</h1><div class="s12 mu" style="margin-top:2px">${s}</div></div><button class="rb" data-a="${stack.length ? 'back' : 'close'}" aria-label="${stack.length ? 'Back' : 'Close'}">${ico(stack.length ? 'back' : 'x', 18, 2)}</button></div>`;
 const noteBox = t => t.raw ? `<div class="note"><div class="row sb mu"><span>Note</span><span class="s12">Original message kept</span></div><div dir="auto" style="margin-top:4px">${esc(t.raw)}</div></div>` : '';
 function open(p, keep) { if (keep && P) stack.push(P); else if (!keep) stack = []; P = p; draw(true); }
 function draw(first) {
@@ -481,12 +494,13 @@ const PANEL = {
     if (t.f && fixedOf(t) && fixedOf(t).how === 'instapay') link = `<button class="fr" data-a="${t.lk ? 'unlink' : ''}"${t.lk ? '' : ' disabled'}><span class="k">Linked to</span><span class="v">${t.lk ? 'Your InstaPay' : 'Nothing yet'}</span>${t.lk ? '<span class="rd s13">Unlink</span>' : ''}</button>`;
     else if (t.r) link = `<button class="fr" data-a="${of ? 'unlink' : 'pickPurchase'}"><span class="k">Linked to</span><span class="v el">${of ? bdi(of.n) + ' ' + m2(of.a) : 'Choose the purchase'}</span>${of ? '<span class="rd s13">Unlink</span>' : '<span class="ch">›</span>'}</button>`;
     else if (t.ip && !t.f && openFixed(t).length) link = '<button class="fr" data-a="pickFixed"><span class="k">Linked to</span><span class="v">No fixed payment</span><span class="ch">›</span></button>';
-    return sh(p.c, bdi(p.n || dirName(t)), sentence(t) + (t.ip ? (t.r ? ' · InstaPay received' : ' · InstaPay sent') : t.r ? ' · money back' : t.f ? ' · fixed payment' : '') + (back ? ` · ${m0(back)} refunded` : '')) +
+    return sh(p.c, bdi(p.n || dirName(t)), sentence(t) + (t.ip ? (t.r ? ' · InstaPay received' : ' · InstaPay sent') : t.r ? ' · money back' : t.f ? ' · fixed payment' : '') + (back ? ` · ${m0(back)} refunded` : ''), hasFace(t) ? `<button data-a="logo" aria-label="Change the logo">${logoTile(siteOf(t.n), p.c, 40)}</button>` : '') +
       `<button class="amt" data-a="amount">${hid(amtText(p.a))}<small>${t.fx ? esc(t.fx.split(' @')[0]) + ' · estimated with ' + S.data.fee + '% fee · tap to change' : 'Tap to change'}</small></button>
       <div class="box"><label class="fr"><span class="k">Name</span><input data-i="n" dir="auto" value="${esc(p.n)}" autocomplete="off" maxlength="80"></label>
       <button class="fr" data-a="pickCat"><span class="k">Category</span><span class="v el">${esc(p.c)}</span><span class="ch">›</span></button>${link}
       <button class="fr" data-a="who"><span class="k">Paid by</span><span class="v">${esc(p.by)}</span><span class="mu s13">change</span></button>
       ${t.f || t.r ? '' : `<button class="fr" data-a="counts"><span class="k">Counts as</span><span class="v">${{ day: 'Day-to-day', big: 'Big, one time', year: 'Big, every year' }[p.m]}</span><span class="mu s13">change</span></button>`}
+      ${hasFace(t) && !t.ip && (!siteOf(t.n) || noLogo.has(siteOf(t.n))) ? '<button class="fr" data-a="logo"><span class="k">Logo</span><span class="v">Add the shop’s logo</span><span class="ch">›</span></button>' : ''}
       <label class="fr"><span class="k">${t.raw ? 'My note' : 'Note'}</span><input data-i="x" dir="auto" value="${esc(p.x)}" placeholder="Optional" autocomplete="off" maxlength="200"></label>${noteBox(t)}</div>
       <div id="rem">${changed ? remHtml(p, t) : ''}</div>
       <div class="minis">${t.f || t.r ? '' : `<button class="mini" data-a="split">${ico('split', 18)}Split</button><button class="mini" data-a="repaid">${ico('back', 18)}Repaid</button>`}<button class="mini rd" data-a="del">${ico('bin', 18)}Delete</button></div><button class="cta" data-a="saveEdit">Save</button>`;
@@ -496,7 +510,7 @@ const PANEL = {
     const me = parts(p.i), b = counted(p.i).filter(t => !t.r && (isBig(t) || t.m === 'day' && autoBig(t))).sort((a, c) => c.a - a.a), n = b.filter(isBig).length, un = inCycle(p.i).filter(t => everyday(t) && noName(t)).length;
     return `<div class="grab"></div><div class="sh"><div class="g"><h1>${cycName(p.i)} cycle</h1><div class="s13 mu">${m0(me.d + me.b)} ${cyc[p.i].end ? 'in total' : 'so far'}</div></div><button class="rb" data-a="close" aria-label="Close">${ico('x', 18, 2)}</button></div>
       <div class="duo in2"><div><span class="s12 mu">Day-to-day</span><b>${m0(me.d)}</b></div><div><span class="s12 mu">Big · ${n} payment${n === 1 ? '' : 's'}</span><b>${m0(me.b)}</b></div></div>` +
-      (b.map(t => `<div class="wh ln${isBig(t) ? '' : ' off'}">${tile(t.c)}<span class="g"><span class="n el">${bdi(dirName(t))}</span><span class="s el">${dm(t.d)} · ${esc(t.m === 'year' ? 'Every year' : t.c)}</span></span><span class="r">${m0(t.a)}</span><button class="pill" data-a="notBig" data-id="${esc(t.id)}"${t.wait ? ' disabled' : ''}>${isBig(t) ? 'Not big' : 'Big'}</button></div>`).join('') || '<div class="empty" style="padding:20px">No big payments.</div>') +
+      (b.map(t => `<div class="wh ln${isBig(t) ? '' : ' off'}">${face(t)}<span class="g"><span class="n el">${bdi(dirName(t))}</span><span class="s el">${dm(t.d)} · ${esc(t.m === 'year' ? 'Every year' : t.c)}</span></span><span class="r">${m0(t.a)}</span><button class="pill" data-a="notBig" data-id="${esc(t.id)}"${t.wait ? ' disabled' : ''}>${isBig(t) ? 'Not big' : 'Big'}</button></div>`).join('') || '<div class="empty" style="padding:20px">No big payments.</div>') +
       `<div class="s12 mu" style="padding:12px 2px 14px;line-height:1.5">Big means ${f0(BIG)} or more, except food and bills.${un ? ` ${un} unnamed InstaPay${un > 1 ? 's' : ''} not counted.` : ''}</div><button class="cta alt" data-a="cycle" data-i="${p.i}">Open this cycle</button>`;
   },
   goal(p) {
@@ -521,7 +535,11 @@ const PANEL = {
   payGoal(p) {
     const g = goalsOf().find(x => x.id === p.id), used = new Set(goalsOf().map(x => x.tx).filter(Boolean));
     const l = S.data.tx.filter(t => !t.r && !t.f && !t.wait && t.a > 0 && !used.has(t.id) && gap(t.d, today()) <= 60).sort((a, b) => Math.abs(a.a - g.amount) - Math.abs(b.a - g.amount)).slice(0, 4);
-    return sh(g.category, 'Which payment was it?', bdi(g.name) + ' · ' + m0(g.amount)) + `<div class="box" style="margin-top:14px">${l.map(t => `<button class="sug" data-a="goalPayTx" data-id="${esc(t.id)}">${tile(t.c, 34)}<span class="g"><span class="el" style="display:block">${bdi(dirName(t))}</span><span class="s12 mu" style="display:block;font-weight:400;margin-top:1px">${dm(t.d)}</span></span><span>${m2(t.a)}</span></button>`).join('') || '<div class="empty">No payments in the last 60 days.</div>'}</div><div class="s12 mu" style="padding:12px 2px;line-height:1.5">The pot pays first, then this cycle’s Held. Only the rest comes off Left to spend.</div><button class="cta alt" data-a="goalPayTx" data-id="">It’s not in Spendoo</button>`;
+    return sh(g.category, 'Which payment was it?', bdi(g.name) + ' · ' + m0(g.amount)) + `<div class="box" style="margin-top:14px">${l.map(t => `<button class="sug" data-a="goalPayTx" data-id="${esc(t.id)}">${face(t, 34)}<span class="g"><span class="el" style="display:block">${bdi(dirName(t))}</span><span class="s12 mu" style="display:block;font-weight:400;margin-top:1px">${dm(t.d)}</span></span><span>${m2(t.a)}</span></button>`).join('') || '<div class="empty">No payments in the last 60 days.</div>'}</div><div class="s12 mu" style="padding:12px 2px;line-height:1.5">The pot pays first, then this cycle’s Held. Only the rest comes off Left to spend.</div><button class="cta alt" data-a="goalPayTx" data-id="">It’s not in Spendoo</button>`;
+  },
+  logo(p) {
+    const w = cleanSite(p.q), was = siteOf(p.place).replace('#', '');
+    return sh(p.c, 'Logo', bdi(p.place), `<span id="sitepic">${logoTile(okSite(w) ? w : '', p.c, 40)}</span>`) + `<div class="box" style="margin-top:14px"><label class="fr"><span class="k">Website</span><input data-i="q" type="url" inputmode="url" value="${esc(p.q)}" placeholder="shop.com" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="120"></label></div><div class="s12 mu" id="sitesay" style="padding:10px 2px 14px;line-height:1.5">Type the shop’s website. Every payment from here gets its logo, on both phones.</div>${was ? '<button class="cta alt" data-a="logoNone" style="margin-bottom:8px">Use the category icon</button>' : ''}<button class="cta" data-a="saveLogo">Save</button>`;
   },
   cats: p => sh(p.on || 'Uncategorized', 'Category', p.sub || 'Choose one') + `<div style="height:14px"></div>` + catGrid(allCats(), p.on, 'catPick'),
   add: p => sh(p.c, p.r ? 'Money in' : 'Add spending', 'Today · ' + (p.r ? 'received' : 'paid') + ' by ' + esc(p.by)) + amount(p.a) +
@@ -565,6 +583,9 @@ const PANEL = {
   confirm: p => sh('Uncategorized', p.t, p.s) + `<div class="two"><button class="cta alt" data-a="back">No</button><button class="cta bad" data-a="yes">${p.y}</button></div>`
 };
 const remHtml = (p, t) => `<div class="box" style="margin-top:10px"><button class="fr" data-a="remember" role="switch" aria-checked="${p.rem}"><span class="v" style="font-size:14px;font-weight:500">Do this every time for ${bdi(t.n)}</span><span class="sw${p.rem ? ' on' : ''}"></span></button></div>`;
+let siteWait = 0;
+function setLogo(place, site, say) { close(); save({ action: 'logoSave', place, site }, () => { S.data.logos = [[place, site]].concat((S.data.logos || []).filter(x => x[0].toLowerCase() !== place.toLowerCase())); }, [say]); }
+const cleanSite = s => String(s || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[/?\s]/)[0], okSite = s => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s);
 const checkSay = p => { // what the answer does to the next salaries
   const v = val(p.a), rows = savedOf(), r = rows.find(x => x.type === 'plan' && x.cycle === p.cycle), u = r.used || {}, plan = { m: r2((r.plan.m || 0) - (u.m || 0)), w: {} }; Object.keys(r.plan.w || {}).forEach(k => { plan.w[k] = r2(r.plan.w[k] - ((u.w || {})[k] || 0)); });
   const o = openPlan().filter(x => x.cycle > p.cycle)[0], x = goalPlan(goalsOf(), rows.map(y => y === r ? { ...y, saved: v, got: goalShare(v, plan) } : y), o ? ymOf(o.cycle) : nextPay(), ''), d = v - planLeft(r);
@@ -607,6 +628,9 @@ const A = {
   saveCheck() { const c = P.cycle, v = val(P.a); close(); save({ action: 'goalCheck', cycle: c, saved: v }, null, ['Saved, the plan is updated']); },
   goalPot() { open({ k: 'pot', a: amt(0), out: false }); }, potOut(d) { P.out = !!d.o; draw(); },
   savePot() { const v = val(P.a) * (P.out ? -1 : 1); if (!v) return toast('Enter an amount', null, true); if (P.out && -v > goalPot()) return toast('There isn’t that much in the pot', null, true); close(); save({ action: 'goalPot', amount: v }, null, [v > 0 ? 'Added to the pot' : 'Taken out']); },
+  logo() { const t = byId(P.id); open({ k: 'logo', place: t.n, c: t.c, q: siteOf(t.n).replace('#', '') }, true); },
+  saveLogo() { const w = cleanSite(P.q); if (!okSite(w)) return toast('Type a website, like shop.com', null, true); if (noLogo.has(w)) return toast('No logo found there', null, true); setLogo(P.place, w, 'Logo saved'); },
+  logoNone() { setLogo(P.place, '', 'Back to the category icon'); },
   cycleCard(d) { open({ k: 'cyc', i: +d.i }); },
   insCat(d) { drill(() => { S.ci = +d.i; S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); },
   notBig(d) { const t = byId(d.id); if (!t) return; const to = isBig(t) ? 'day' : autoBig(t) ? '' : 'big'; save({ action: 'edit', id: t.id, mark: to }, () => { t.m = to; }).then(() => { if (P && P.k === 'cyc') draw(); }); draw(); },
@@ -724,6 +748,7 @@ document.addEventListener('input', e => {
   if (i.id === 'q') { S.q = i.value; $('list').innerHTML = listHtml(); return; }
   if (!P || !i.dataset.i) return;
   P[i.dataset.i] = i.value;
+  if (P.k === 'logo') { clearTimeout(siteWait); siteWait = setTimeout(() => { if (!P || P.k !== 'logo') return; const w = cleanSite(P.q); $('sitesay').textContent = 'Every payment from here gets this logo, on both phones.'; $('sitepic').innerHTML = logoTile(okSite(w) ? w : '', P.c, 40); if (noLogo.has(w)) $('sitesay').textContent = 'No logo found there. Try another address.'; }, 500); return; }
   if (P.k === 'name') { $('sug').innerHTML = sugHtml(P); $('go').disabled = !(P.c && P.name.trim()); }
   if (P.k === 'edit' && i.dataset.i === 'n') { const t = byId(P.id); if (!t.ip && !t.f) $('rem').innerHTML = P.c !== t.c || (P.n.trim() && P.n.trim() !== t.n) ? remHtml(P, t) : ''; }
   const part = { rules: 'rlist', purchase: 'plist' }[P.k];
