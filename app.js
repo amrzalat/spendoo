@@ -17,13 +17,14 @@ const nextMonth = s => { const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.sl
 const r2 = n => Math.round(n * 100) / 100;
 const f0 = n => Math.round(Math.abs(n)).toLocaleString('en-US');
 const f2 = n => Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const OPENED = ['edit', 'name', 'diff', 'purchase', 'split', 'amount']; // a payment you tapped on shows its numbers
+const OPENED = ['goal', 'check', 'payGoal', 'edit', 'name', 'diff', 'purchase', 'split', 'amount']; // a payment you tapped on shows its numbers
 const hid = s => S.hide && !S.peek ? '••••' : s;
 const m0 = n => hid((n < -0.5 ? '−' : '') + f0(n)), m2 = n => hid(f2(n));
-const net = t => t.r ? -t.a : t.a, sum = l => r2(l.reduce((s, t) => s + net(t), 0));
+const net = t => t.r ? -t.a : t.a - Math.min(t.gp || 0, t.a), // gp = what a goal's pot already paid
+   sum = l => r2(l.reduce((s, t) => s + net(t), 0));
 const bdi = s => `<bdi>${esc(s)}</bdi>`;
 
-const G = { coin: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7', ingot: 'M7.5 9h9L20 18H4zM4 18v1.5h16V18', shop: 'M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0', food: 'M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 8h3v10', car: 'M5 16v3M19 16v3M4 16h16v-4l-2-5H6l-2 5zM7 13h1M16 13h1', bill: 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4', fun: 'M4 8h16v3a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4z', pay: 'M7 7h11l-3-3M17 17H6l3 3', kids: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5', gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2-4 2 0 2 4 2 4zM12 7c5 0 5-4 2-4-2 0-2 4-2 4z', save: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3', more: 'M6 12h.01M12 12h.01M18 12h.01',
+const G = { ok: 'M5 12.5l4.5 4.5L19 7.5', coin: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7', ingot: 'M7.5 9h9L20 18H4zM4 18v1.5h16V18', shop: 'M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0', food: 'M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 8h3v10', car: 'M5 16v3M19 16v3M4 16h16v-4l-2-5H6l-2 5zM7 13h1M16 13h1', bill: 'M7 3h10v18l-2.5-2-2.5 2-2.5-2L7 21zM10 8h4M10 12h4', fun: 'M4 8h16v3a2 2 0 0 0 0 4v2H4v-2a2 2 0 0 0 0-4z', pay: 'M7 7h11l-3-3M17 17H6l3 3', kids: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5', gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2-4 2 0 2 4 2 4zM12 7c5 0 5-4 2-4-2 0-2 4-2 4z', save: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3', more: 'M6 12h.01M12 12h.01M18 12h.01',
   smoke: 'M3 14h13v4H3zM19 14v4M17 10c2 0 2-2 0-3s-1-3 1-3', loop: 'M19 8a8 8 0 0 0-14 2M5 5v5h5M5 16a8 8 0 0 0 14-2M19 19v-5h-5', heart: 'M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z', care: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', plane: 'M3 13l18-8-7 16-3-6z', hand: 'M4 8h13l-3-3M20 16H7l3 3', q: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.500h.01',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', eyeoff: 'M4 4l16 16M9 5.500A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.500M6 7a17 17 0 0 0-4 5s4 7 10 7a10 10 0 0 0 4-1', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4', x: 'M7 7l10 10M17 7L7 17', plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9H4z', list: 'M4 7h16M4 12h16M4 17h10', bars: 'M5 20V10M12 20V4M19 20v-7', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', prev: 'M15 5l-7 7 7 7', tag: 'M4 12V4h8l8 8-8 8zM8 8h.01', split: 'M12 20v-7M12 13L6 7M12 13l6-6M6 11V7h4M18 11V7h-4', back: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5', bin: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', del: 'M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4' };
 const CAT = { 'Shopping': ['#B79CFF', 'shop', 'Shopping'], 'Food & Groceries': ['#FF9F68', 'food', 'Food'], 'Car & Transport': ['#F5C45B', 'car', 'Car'], 'Bills & Utilities': ['#6FB6FF', 'bill', 'Bills'], 'Education': ['#7FE0E6', 'kids', 'Education'], 'Entertainment': ['#FF85B3', 'fun', 'Fun'], 'Gifts & Family': ['#FF9FB0', 'gift', 'Gifts'],
@@ -178,6 +179,7 @@ const V = {
       <div class="lg">${lg('Fixed', 'fx', k.fixed)}${lg(k.live ? 'Held ›' : 'Held', 'hd', k.held, k.live)}${lg('Spent', 'sp', k.spent)}</div></div>`;
     h += k.live ? `<div class="mini-s"><span>Per day<b>${m0(k.per)}</b></span><span>Today<b class="${k.today > (k.left + k.today) / Math.max(k.days - k.n + 1, 1) ? 'rd' : ''}">${m0(k.today)}</b></span><span>Day<b>${k.n} of ${Math.max(k.days, k.n)}</b></span></div>`
       : `<div class="mini-s"><span>Per day<b>${m0(k.spent / k.days)}</b></span><span>Days<b>${k.days}</b></span><span>Items<b>${k.all.length}</b></span></div>`;
+    if (k.live) h += checkCard();
     if (ip.length) h += `<button class="nag" data-a="nameNext"><span class="am">${ico('pay')}</span><span class="g">Name ${ip.length} InstaPay transfer${ip.length > 1 ? 's' : ''}</span><span>${m0(ip.reduce((s, t) => s + t.a, 0))}</span><span class="am">›</span></button>`;
     else if (oth.length) h += `<button class="nag" data-a="tosort"><span class="am">${ico('q')}</span><span class="g">Sort ${oth.length} payment${oth.length > 1 ? 's' : ''}</span><span class="am">›</span></button>`;
     const fl = k.all.filter(t => t.f).sort((x, y) => y.a - x.a);
@@ -200,7 +202,8 @@ const V = {
   },
   insights() {
     const eye = `<button class="rb" data-a="hide" aria-label="${S.hide ? 'Show' : 'Hide'} amounts">${ico(S.hide ? 'eyeoff' : 'eye', 20)}</button>`, full = cyc.map((c, i) => i).filter(i => cyc[i].end && isFull(i));
-    const on = S.gold ? 'g' : S.year ? '1' : '', tabs = `<div class="top2" role="tablist">${[['', 'This cycle'], ['1', 'Year'], ['g', 'Gold']].map(([y, n]) => `<button data-a="insTab" data-y="${y}" role="tab" aria-selected="${on === y}" class="${on === y ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    const on = S.goals ? 'l' : S.gold ? 'g' : S.year ? '1' : '', tabs = `<div class="top2" role="tablist">${[['', 'This cycle'], ['1', 'Year'], ['g', 'Gold'], ['l', 'Goals']].map(([y, n]) => `<button data-a="insTab" data-y="${y}" role="tab" aria-selected="${on === y}" class="${on === y ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+    if (S.goals) return head('Insights', '<span>What you’re saving for</span>', eye) + tabs + goalsHtml();
     if (S.gold) return head('Insights', '<span>What your gold is worth</span>', eye) + tabs + goldHtml();
     const key = '<span class="key"><span><i style="background:var(--gr)"></i>Day-to-day</span><span><i style="background:#B79CFF"></i>Big</span></span>';
     const secn = (t, r = '') => `<div class="sec"><h2>${t}</h2>${r}</div>`, note = s => `<span class="s12 mu">${s}</span>`;
@@ -325,6 +328,91 @@ function goldPrice(n) {
   const P0 = S.goldData && S.goldData.price;
   open({ k: 'amount', a: amt(P0 ? n === 24 ? k24(P0) : P0.k21 : 0), c: 'gold', title: n + 'k, per gram', sub: 'What a shop pays you', hint: 'Used until the next price arrives', done: 'Use this price', on(v) { if (!(v >= 500 && v <= 100000)) return toast('Enter the price of one gram', null, true); close(); loadGold(false, n === 24 ? v * 21 / 24 : v).then(ok => toast(ok ? 'Price saved' : 'Not saved. ' + S.goldWhy, null, !ok)); } });
 }
+// The planning sums. This block is the same in the app and in Spendoo.gs (test.js checks that).
+// goals: {id, amount, kind: must|want, month: 'yyyy-mm' or '', per, paid, pot}   rows: one per cycle plan or extra money
+// base: month of the first salary that can still help   soft: a cycle whose unanswered plan is taken as saved
+function goalPlan(goals, rows, base, soft) {
+  const r2 = function (n) { return Math.round((n + Number.EPSILON) * 100) / 100; }, up = function (n) { return Math.ceil(r2(n) / 10) * 10; };
+  const months = function (m) { return (Number(m.slice(0, 4)) - Number(base.slice(0, 4))) * 12 + Number(m.slice(5, 7)) - Number(base.slice(5, 7)); };
+  let m = 0; const w = {}, have = {}, need = {}, left = {}, short = {}, want = {};
+  rows.forEach(function (r) {
+    const u = r.used || {}, g = r.got || (r.plan && r.cycle === soft ? { m: (r.plan.m || 0) - (u.m || 0), w: Object.keys(r.plan.w || {}).reduce(function (o, k) { o[k] = r.plan.w[k] - ((u.w || {})[k] || 0); return o; }, {}) } : null);
+    if (!g) return;
+    m += g.m || 0; Object.keys(g.w || {}).forEach(function (k) { w[k] = (w[k] || 0) + g.w[k]; });
+  });
+  goals.forEach(function (g) { if (g.paid) { if (g.kind === 'must') m -= g.pot || 0; else w[g.id] = (w[g.id] || 0) - (g.pot || 0); } });
+  const live = goals.filter(function (g) { return !g.paid; }), byDue = function (a, b) { return (a.month || '9999') < (b.month || '9999') ? -1 : (a.month || '9999') > (b.month || '9999') ? 1 : 0; };
+  const must = live.filter(function (g) { return g.kind === 'must'; }).sort(byDue), wish = live.filter(function (g) { return g.kind !== 'must'; }).sort(byDue);
+  Object.keys(w).forEach(function (k) { if (!wish.some(function (g) { return g.id === k; })) { m += w[k]; delete w[k]; } }); // money of a goal that's gone goes back to the pot
+  const pot = r2(Object.keys(w).reduce(function (s, k) { return s + w[k]; }, m));
+  must.forEach(function (g) { const x = Math.max(Math.min(m, g.amount), 0); have[g.id] = r2(x); m -= x; });
+  wish.forEach(function (g) { const x = Math.min(w[g.id] || 0, g.amount); m += (w[g.id] || 0) - x; have[g.id] = x; });
+  wish.forEach(function (g) { const x = Math.max(Math.min(m, g.amount - have[g.id]), 0); have[g.id] = r2(have[g.id] + x); m -= x; });
+  live.forEach(function (g) { need[g.id] = r2(Math.max(g.amount - have[g.id], 0)); if (g.month) { left[g.id] = Math.max(months(g.month), 0); if (left[g.id] < 1 && need[g.id] > 0) short[g.id] = need[g.id]; } });
+  let sum = 0, rate = 0;
+  must.forEach(function (g) { if (g.month && left[g.id] > 0) { sum += need[g.id]; rate = Math.max(rate, sum / left[g.id]); } });
+  rate = r2(Math.min(up(rate), sum));
+  let each = rate;
+  wish.forEach(function (g) { const x = g.per ? Math.min(g.per, need[g.id]) : g.month && left[g.id] > 0 ? Math.min(up(need[g.id] / left[g.id]), need[g.id]) : 0; if (x > 0) { want[g.id] = r2(x); each += x; } });
+  return { pot: pot, have: have, need: need, left: left, short: short, must: rate, want: want, each: r2(each), spare: r2(Math.max(m, 0)) };
+}
+// What was really saved: must-pays first, then the wants in proportion. Anything extra goes to the must-pays.
+function goalShare(saved, plan) {
+  const r2 = function (n) { return Math.round((n + Number.EPSILON) * 100) / 100; }, w = plan.w || {}, k = Object.keys(w), all = k.reduce(function (s, x) { return s + w[x]; }, 0);
+  const m = Math.min(saved, plan.m || 0), rest = r2(saved - m), got = { m: m, w: {} };
+  if (rest >= all) { k.forEach(function (x) { got.w[x] = w[x]; }); got.m = r2(m + rest - all); return got; }
+  let give = rest; k.forEach(function (x, i) { const y = i === k.length - 1 ? r2(give) : r2(rest * w[x] / all); got.w[x] = y; give -= y; });
+  return got;
+}
+// end of the planning sums
+
+// ---- goals
+const goalsOf = () => S.data.goals || [], savedOf = () => S.data.saved || [], ymOf = d => d.slice(0, 7), addYm = (m, n) => { const x = (+m.slice(0, 4)) * 12 + (+m.slice(5, 7)) - 1 + n; return Math.floor(x / 12) + '-' + p2(x % 12 + 1); };
+const myName = m => MO[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const nextPay = () => ymOf(nextMonth(cyc[cyc.length - 1].start));
+const openPlan = () => savedOf().filter(r => r.type === 'plan' && r.saved === null); // cycles not checked yet
+const planLeft = r => { const t = x => x ? (x.m || 0) + Object.values(x.w || {}).reduce((a, b) => a + b, 0) : 0; return r2(t(r.plan) - t(r.used)); };
+const goalNow = goals => { const o = openPlan(), l = o[o.length - 1]; return goalPlan(goals || goalsOf(), savedOf(), nextPay(), l && l.cycle === cyc[cyc.length - 1].start ? l.cycle : ''); };
+const goalPot = () => goalPlan(goalsOf(), savedOf(), nextPay(), '').pot;
+function canSpare() { // a normal salary, minus fixed payments, minus usual day-to-day
+  const full = cyc.map((c, i) => i).filter(i => cyc[i].end && isFull(i)).slice(-12); if (full.length < 3) return null;
+  return median(cyc.slice(-6).map(c => c.salary)) - S.data.fixed.filter(f => f.active !== false).reduce((a, f) => a + f.amount, 0) - full.reduce((a, i) => a + parts(i).d, 0) / full.length;
+}
+function dueCheck() { // the last 3 days of a cycle, and after it until you answer
+  return openPlan().map(r => ({ r, i: cyc.findIndex(c => c.start === r.cycle) })).filter(x => x.i >= 0 && planLeft(x.r) > 0).find(x => cyc[x.i].end || gap(today(), nextMonth(cyc[x.i].start)) <= 3);
+}
+const checkCard = () => { const d = dueCheck(); return d ? `<button class="nag" data-a="goalCheck"><span class="am">${ico('save')}</span><span class="g">Did you save ${m0(planLeft(d.r))}${cyc[d.i].end ? ' in the ' + cycName(d.i) + ' cycle' : ''}?</span><span class="am">›</span></button>` : ''; };
+function goalsHtml() {
+  const L = goalsOf(), live = L.filter(g => !g.paid), x = goalNow(), pot = goalPot(), can = canSpare(), over = can === null ? 0 : x.each - Math.max(can, 0), o = openPlan(), cur = o.find(r => r.cycle === cyc[cyc.length - 1].start);
+  const two = (a, b, c = '', act = '') => `<${act ? `button data-a="${act}"` : 'div'} class="row sb two2${act ? ' two3' : ''}"><span class="s13" style="font-weight:400">${a}</span><b class="${c}">${b}${act ? '<span class="ch">›</span>' : ''}</b></${act ? 'button' : 'div'}>`;
+  const noMonth = live.filter(g => !g.month && !g.per && x.need[g.id] > 0), wants = Object.values(x.want).reduce((a, b) => a + b, 0);
+  let h = checkCard() + `<div class="card"><div class="s13 mu">Set aside from the next salary</div>${x.each > 0 ? `<div class="fin" style="font-size:36px">${m0(x.each)}</div>` : `<div class="fin" style="font-size:28px">${live.length ? noMonth.length ? 'Add months to see' : Object.keys(x.short).length ? 'No salary left' : 'All covered' : 'Add your first goal'}</div>`}${noMonth.length ? `<div class="s13 mu" style="margin-top:4px">${many(noMonth.length, 'goal')} with no month, ${m0(noMonth.reduce((a, g) => a + x.need[g.id], 0))}${x.each > 0 ? ', not counted yet' : ' in total'}</div>` : ''}<div class="rule"></div>${x.each > 0 && x.must > 0 && wants > 0 ? two('Must pay', m0(x.must)) + two('Want', m0(wants)) : ''}${cur && planLeft(cur) > 0 ? two('Held this cycle', m0(planLeft(cur))) : ''}${two('Saved so far', m0(pot), '', 'goalPot')}${can === null ? '' : two('You can usually spare', m0(Math.max(can, 0)))}`;
+  if (over > 0 && x.each > 0) { const w = live.filter(g => x.want[g.id]).sort((a, b) => x.want[b.id] - x.want[a.id])[0]; h += `<div class="s13 rd" style="margin-top:11px;line-height:1.45;font-weight:500">${m0(over)} more than you can usually spare. Spend about ${m0(Math.ceil(over / 30 / 10) * 10)} less a day${w ? `, or give ${bdi(w.name)} more time` : ''}.</div>`; }
+  h += '</div>';
+  const line = g => {
+    const have = x.have[g.id] || 0, need = x.need[g.id], n = x.left[g.id], sal = g.per && need > 0 ? Math.ceil(need / g.per) : 0;
+    const right = need <= 0 ? '<span class="gr">Ready</span>' : g.per ? `<span class="mu">${myName(addYm(nextPay(), sal - 1))}</span>` : g.month ? `<span class="mu">${myName(g.month)}</span>` : '<span class="gr">Add month</span>';
+    const sub = x.short[g.id] ? `<span class="rd">${m0(x.short[g.id])} short, no salary left</span>` : (have > 0 && need > 0 ? m0(have) + ' saved · ' : '') + (need <= 0 ? 'Fully saved' : g.per ? m0(g.per) + ' a salary' : g.month ? many(n, 'salary').replace('salarys', 'salaries') + ' to go' : 'No month yet');
+    return `<button class="cat gl" data-a="goal" data-id="${esc(g.id)}">${tile(g.category, 34)}<span class="g"><span class="n el" style="display:block">${bdi(g.name)}</span><span class="s el">${sub}</span>${have > 0 ? `<span class="l" style="display:block;margin-top:4px;width:${Math.max(have / g.amount * 100, 2)}%;background:var(--gr)"></span>` : ''}</span><span style="text-align:right"><b style="display:block;font-size:15px">${m0(g.amount)}</b><span class="s12 b">${right}</span></span></button>`;
+  };
+  const by = (a, b) => (a.month || '9') < (b.month || '9') ? -1 : (a.month || '9') > (b.month || '9') ? 1 : 0, sec = (k, t, e) => `<div class="sec"><h2>${t}</h2><button class="gr" data-a="goalNew" data-k="${k}">+ Add</button></div><div>${live.filter(g => g.kind === k).sort(by).map(line).join('') || `<div class="s13 mu" style="padding:6px 0;line-height:1.45">${e}</div>`}</div>`;
+  h += sec('must', 'Must pay', 'School, insurance, car service. Anything with a date you can’t miss.') + sec('want', 'Want', 'A trip, a new car, anything you like. When you save less than planned, these wait first.');
+  const hist = savedOf().filter(r => r.type === 'plan').reverse(), all = S.more === 'h';
+  if (hist.length) h += `<div class="sec"><h2>Planned vs saved</h2>${hist.length > 3 ? `<button data-a="insMore" data-k="h">${all ? 'Less' : 'See all ›'}</button>` : ''}</div>` + hist.slice(0, all ? 99 : 3).map(r => { const i = cyc.findIndex(c => c.start === r.cycle), t = planLeft(r), d = r.saved === null ? 0 : r.saved - t; return `<button class="wh" data-a="goalCheck" data-c="${r.cycle}"${i < 0 || t <= 0 ? ' disabled' : ''}><span class="g"><span class="n">${MO[+r.cycle.slice(5, 7) - 1]} cycle</span><span class="s">Planned ${m0(t)}</span></span><span class="r" style="text-align:right">${r.saved === null ? `<span class="${i >= 0 && !cyc[i].end ? 'mu' : 'am'}">${i >= 0 && !cyc[i].end ? 'In Held' : 'Not checked'}</span>` : m0(r.saved) + `<span class="s ${d < -0.5 ? 'rd' : 'gr'}">${Math.abs(d) < 0.5 ? 'As planned' : m0(Math.abs(d)) + (d < 0 ? ' less' : ' more')}</span>`}</span></button>`; }).join('');
+  const paid = L.filter(g => g.paid);
+  if (paid.length) h += '<div class="sec"><h2>Paid</h2></div>' + paid.map(g => `<button class="wh" data-a="goal" data-id="${esc(g.id)}">${tile(g.category, 34)}<span class="g"><span class="n el">${bdi(g.name)}</span><span class="s">${dm(g.paid)} ${g.paid.slice(0, 4)}</span></span><span class="r mu">${m0(g.amount)}</span></button>`).join('');
+  return h + '<div class="s12 mu" style="padding:12px 0;line-height:1.5">Spendoo keeps count, but it can’t move money. Move it to a separate account yourself.</div>';
+}
+const goalDraft = p => ({ id: p.id || 'new', name: p.n, amount: val(p.a), kind: p.kind, category: p.c, month: p.how === 'per' ? '' : p.month, per: p.how === 'per' ? val(p.per) : 0 });
+function goalSay(p) { // the answer, worked out as you tap
+  const g = goalDraft(p), list = goalsOf().filter(x => x.id !== g.id).concat(g); if (!(g.amount > 0)) return ['Enter the amount first', '', ''];
+  const x = goalNow(list), need = x.need[g.id], n = x.left[g.id], sal = k => many(k, 'salary').replace('salarys', 'salaries'), tot = list.filter(y => !y.paid).length > 1 && x.each > 0 ? `All goals together: ${f0(x.each)}` : '';
+  if (need <= 0) return ['Already covered', 'The pot has enough for this one', tot];
+  if (p.how === 'per') return g.per > 0 ? ['Ready in ' + myName(addYm(nextPay(), Math.ceil(need / g.per) - 1)), sal(Math.ceil(need / g.per)) + ' of ' + f0(g.per), tot] : ['How much each salary?', 'Tap the amount below', ''];
+  if (!g.month) return ['Pick a month', 'To see how much to set aside', ''];
+  if (n < 1) return [f0(need) + ' short', 'No salary comes before ' + FULL[+g.month.slice(5) - 1], '', 1];
+  return [f0(Math.ceil(need / n / 10) * 10) + ' from each salary', sal(n) + ' before ' + FULL[+g.month.slice(5) - 1], tot];
+}
 function keyPage(err) {
   return `<div class="keyp">${RING(104)}<div class="name up">Spendoo</div><div class="up2"><p class="mu" style="margin-bottom:28px">Enter your secret key. Once per phone, that’s it.</p><form data-f="key"><input id="key" type="password" placeholder="Secret key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Secret key">${err ? `<p class="rd s13" role="alert" style="margin-top:10px">${esc(err)}</p>` : ''}<button class="cta" style="margin-top:12px">Open</button></form></div></div>`;
 }
@@ -411,6 +499,30 @@ const PANEL = {
       (b.map(t => `<div class="wh ln${isBig(t) ? '' : ' off'}">${tile(t.c)}<span class="g"><span class="n el">${bdi(dirName(t))}</span><span class="s el">${dm(t.d)} · ${esc(t.m === 'year' ? 'Every year' : t.c)}</span></span><span class="r">${m0(t.a)}</span><button class="pill" data-a="notBig" data-id="${esc(t.id)}"${t.wait ? ' disabled' : ''}>${isBig(t) ? 'Not big' : 'Big'}</button></div>`).join('') || '<div class="empty" style="padding:20px">No big payments.</div>') +
       `<div class="s12 mu" style="padding:12px 2px 14px;line-height:1.5">Big means ${f0(BIG)} or more, except food and bills.${un ? ` ${un} unnamed InstaPay${un > 1 ? 's' : ''} not counted.` : ''}</div><button class="cta alt" data-a="cycle" data-i="${p.i}">Open this cycle</button>`;
   },
+  goal(p) {
+    const g = p.id && goalsOf().find(x => x.id === p.id);
+    if (g && g.paid) { const t = g.tx && byId(g.tx); return sh(g.category, bdi(g.name), 'Paid ' + dm(g.paid) + ' ' + g.paid.slice(0, 4)) + `<div class="amt sm">${hid(f0(t ? t.a : g.amount))}</div><div class="box" style="margin-bottom:14px">${[['From the pot', g.pot], ['From this cycle’s Held', g.held], ['From Left to spend', t ? Math.max(t.a - g.pot - g.held, 0) : 0]].filter(x => x[1] > 0).map(x => `<div class="sum">${x[0]}<b>${m0(x[1])}</b></div>`).join('') || '<div class="sum">Paid outside Spendoo</div>'}</div><button class="cta alt" data-a="goalUnpay">It’s not paid, undo</button>`; }
+    const say = goalSay(p), y = p.y, first = nextPay();
+    const months = `<div class="row sb s13 mu" style="height:44px"><span>${p.kind === 'must' ? 'Due in' : 'I need it in'}</span><span class="row" style="color:var(--fg)"><button class="yr" data-a="goalYear" data-n="-1" aria-label="Year before"${y <= +today().slice(0, 4) ? ' disabled' : ''}>‹</button><b>${y}</b><button class="yr" data-a="goalYear" data-n="1" aria-label="Next year"${y >= +today().slice(0, 4) + 15 ? ' disabled' : ''}>›</button></span></div><div class="mg">${MO.map((n, i) => { const m = y + '-' + p2(i + 1); return `<button data-a="goalMonth" data-m="${m}" class="${p.month === m ? 'on' : ''}" aria-pressed="${p.month === m}"${m < ymOf(today()) ? ' disabled' : ''}>${n}</button>`; }).join('')}</div>`;
+    return sh(p.c, p.id ? bdi(p.n) : p.kind === 'must' ? 'New must-pay' : 'Something you want', p.kind === 'must' ? 'Must pay' : 'Want') +
+      `<button class="amt sm" data-a="goalAmt">${amtText(p.a)}<small>Tap to ${val(p.a) ? 'change' : 'enter the amount'}</small></button>
+      <div class="box"><label class="fr"><span class="k">Name</span><input data-i="n" dir="auto" value="${esc(p.n)}" placeholder="${p.kind === 'must' ? 'School' : 'Trip'}" autocomplete="off" maxlength="60"></label><button class="fr" data-a="pickCat"><span class="k">Category</span><span class="v el">${esc(p.c)}</span><span class="ch">›</span></button></div>` +
+      (p.kind === 'want' ? `<div class="seg" style="margin:12px 0 0"><button data-a="goalHow" data-h="by" class="${p.how === 'per' ? '' : 'on'}">I need it by</button><button data-a="goalHow" data-h="per" class="${p.how === 'per' ? 'on' : ''}">I can put aside</button></div>` : '') +
+      (p.how === 'per' ? `<div class="box" style="margin-top:12px"><button class="fr" data-a="goalPer"><span class="k">Each salary</span><span class="v">${val(p.per) ? f0(val(p.per)) : 'Tap to enter'}</span><span class="ch">›</span></button></div>` : months) +
+      `<div class="say${say[3] ? ' bad' : ''}"><div class="b" style="font-size:17px">${say[0]}</div>${say[1] ? `<div class="s13 mu" style="margin-top:3px">${say[1]}</div>` : ''}${say[2] ? `<div class="s13 mu" style="margin-top:1px">${say[2]}</div>` : ''}</div>` +
+      (p.id ? `<div class="minis"><button class="mini" data-a="goalPaid">${ico('ok', 18)}Paid</button><button class="mini rd" data-a="goalDel">${ico('bin', 18)}Delete</button></div>` : '') + '<button class="cta" data-a="goalSave">Save</button>';
+  },
+  pot: p => sh('My savings', 'Your pot', m0(goalPot()) + ' saved so far') + amount(p.a, p.out ? 'Taken out for something else' : 'Extra money you put aside') + `<div class="seg"><button data-a="potOut" data-o="" class="${p.out ? '' : 'on'}">Put in</button><button data-a="potOut" data-o="1" class="${p.out ? 'on' : ''}">Take out</button></div>` + pad() + '<button class="cta" data-a="savePot">Save</button>',
+  check(p) {
+    const r = savedOf().find(x => x.type === 'plan' && x.cycle === p.cycle); if (!r) { setTimeout(close); return ''; }
+    const i = cyc.findIndex(c => c.start === p.cycle), plan = planLeft(r), k = calc(i);
+    return sh('My savings', 'Did you save ' + m0(plan) + '?', cycName(i) + ' cycle' + (k.left < 0 ? ` · you went ${m0(-k.left)} over` : '')) + amount(p.a, k.left < 0 && val(p.a) < plan ? 'Suggested, because you overspent' : 'What you really put aside') + `<div class="say" id="checksay">${checkSay(p)}</div>` + pad() + '<button class="cta" data-a="saveCheck">Yes, this is what I saved</button>';
+  },
+  payGoal(p) {
+    const g = goalsOf().find(x => x.id === p.id), used = new Set(goalsOf().map(x => x.tx).filter(Boolean));
+    const l = S.data.tx.filter(t => !t.r && !t.f && !t.wait && t.a > 0 && !used.has(t.id) && gap(t.d, today()) <= 60).sort((a, b) => Math.abs(a.a - g.amount) - Math.abs(b.a - g.amount)).slice(0, 4);
+    return sh(g.category, 'Which payment was it?', bdi(g.name) + ' · ' + m0(g.amount)) + `<div class="box" style="margin-top:14px">${l.map(t => `<button class="sug" data-a="goalPayTx" data-id="${esc(t.id)}">${tile(t.c, 34)}<span class="g"><span class="el" style="display:block">${bdi(dirName(t))}</span><span class="s12 mu" style="display:block;font-weight:400;margin-top:1px">${dm(t.d)}</span></span><span>${m2(t.a)}</span></button>`).join('') || '<div class="empty">No payments in the last 60 days.</div>'}</div><div class="s12 mu" style="padding:12px 2px;line-height:1.5">The pot pays first, then this cycle’s Held. Only the rest comes off Left to spend.</div><button class="cta alt" data-a="goalPayTx" data-id="">It’s not in Spendoo</button>`;
+  },
   cats: p => sh(p.on || 'Uncategorized', 'Category', p.sub || 'Choose one') + `<div style="height:14px"></div>` + catGrid(allCats(), p.on, 'catPick'),
   add: p => sh(p.c, p.r ? 'Money in' : 'Add spending', 'Today · ' + (p.r ? 'received' : 'paid') + ' by ' + esc(p.by)) + amount(p.a) +
     `<div class="seg"><button data-a="type" data-r="" class="${p.r ? '' : 'on'}">Spent</button><button data-a="type" data-r="1" class="${p.r ? 'on' : ''}">Money in</button><button data-a="by" class="on">${esc(p.by)} ⇄</button></div>` +
@@ -440,7 +552,7 @@ const PANEL = {
   },
   held(p) {
     const k = calc(cyc.length - 1);
-    return sh('My savings', 'Held this cycle', 'Starts at 0 with every salary') + amount(p.a) + `<div class="box" style="margin-bottom:12px" id="heldsum">${heldSum(p, k)}</div>` + pad() + '<button class="cta" data-a="saveHeld">Save</button>';
+    return sh('My savings', 'Held this cycle', 'Starts at 0 with every salary') + amount(p.a) + `<div class="box" style="margin-bottom:12px" id="heldsum">${heldSum(p, k)}</div>` + pad() + (goalsOf().length ? '<div class="two" style="margin-top:0"><button class="cta alt" data-a="seeGoals">Goals ›</button><button class="cta" data-a="saveHeld">Save</button></div>' : '<button class="cta" data-a="saveHeld">Save</button>');
   },
   fixed: p => sh(p.c || 'Bills & Utilities', p.id ? 'Fixed payment' : 'New fixed payment', 'Added when a new salary arrives') + `<button class="amt" data-a="fixedAmt">${amtText(p.a)}<small>Tap to change</small></button><div class="box"><label class="fr"><span class="k">Name</span><input data-i="n" dir="auto" value="${esc(p.n)}" placeholder="Rent, school…" maxlength="60"></label><button class="fr" data-a="fixedCat"><span class="k">Category</span><span class="v">${p.c ? esc(p.c) : 'Choose one'}</span><span class="ch">›</span></button><button class="fr" data-a="fixedHow"><span class="k">Paid by</span><span class="v">${p.how === 'instapay' ? 'InstaPay (you link it)' : 'Bank account'}</span><span class="mu s13">change</span></button>${p.id ? '' : `<button class="fr" data-a="fixedNow" role="switch" aria-checked="${p.now}"><span class="v">Add it to this cycle too</span><span class="sw${p.now ? ' on' : ''}"></span></button>`}</div><p class="s12 mu" style="margin:10px 4px 0">${p.id ? 'A new amount starts from the next cycle. To change this cycle, edit it in Activity.' : ''}</p><div class="two">${p.id ? '<button class="cta alt rd" data-a="fixedDel">Remove</button>' : ''}<button class="cta" data-a="saveFixed">Save</button></div>`,
   rules(p) {
@@ -453,6 +565,11 @@ const PANEL = {
   confirm: p => sh('Uncategorized', p.t, p.s) + `<div class="two"><button class="cta alt" data-a="back">No</button><button class="cta bad" data-a="yes">${p.y}</button></div>`
 };
 const remHtml = (p, t) => `<div class="box" style="margin-top:10px"><button class="fr" data-a="remember" role="switch" aria-checked="${p.rem}"><span class="v" style="font-size:14px;font-weight:500">Do this every time for ${bdi(t.n)}</span><span class="sw${p.rem ? ' on' : ''}"></span></button></div>`;
+const checkSay = p => { // what the answer does to the next salaries
+  const v = val(p.a), rows = savedOf(), r = rows.find(x => x.type === 'plan' && x.cycle === p.cycle), u = r.used || {}, plan = { m: r2((r.plan.m || 0) - (u.m || 0)), w: {} }; Object.keys(r.plan.w || {}).forEach(k => { plan.w[k] = r2(r.plan.w[k] - ((u.w || {})[k] || 0)); });
+  const o = openPlan().filter(x => x.cycle > p.cycle)[0], x = goalPlan(goalsOf(), rows.map(y => y === r ? { ...y, saved: v, got: goalShare(v, plan) } : y), o ? ymOf(o.cycle) : nextPay(), ''), d = v - planLeft(r);
+  return `<div class="b" style="font-size:15px">${Math.abs(d) < .5 ? 'On track' : f0(Math.abs(d)) + (d < 0 ? ' less than planned' : ' more than planned')}</div><div class="s13 mu" style="margin-top:3px">${x.each > 0 ? `${o ? 'This' : 'Next'} salary: ${f0(x.each)}` : 'Nothing more to set aside'}${Object.keys(x.short).length ? ` · <span class="rd">${f0(Object.values(x.short).reduce((a, b) => a + b, 0))} short</span>` : ''}</div>`;
+};
 const heldSum = (p, k) => { const h = val(p.a), l = r2(k.c.salary - k.fixed - h - k.spent), r = (n, v, c) => `<div class="sum">${n}<b style="color:var(--${c})">${v}</b></div>`; return r('Salary', m0(k.c.salary), 'fg') + r('Fixed', '− ' + m0(k.fixed), 'fx') + r('Held', '− ' + m0(h), 'hd') + r('Spent', '− ' + m0(k.spent), 'sp') + r('Left to spend', m0(l), l < 0 ? 'rd' : 'gr'); };
 const editP = t => ({ k: 'edit', id: t.id, a: amt(t.a), n: dirName(t), c: t.c, by: t.by, x: t.x || '', rem: true, m: t.m === 'year' ? 'year' : isBig(t) ? 'big' : 'day' });
 function nextToName(skip) {
@@ -471,12 +588,30 @@ const A = {
   hide() { S.hide = !S.hide; render(); },
   status() { if (S.net === 'ok' || S.net === 'busy') load(); else A.tab({ t: 'settings' }); },
   sync() { if (!S.data) { S.net = 'busy'; render(); } load(); }, allcats() { S.allCats = !S.allCats; render(); },
-  insTab(d) { S.year = d.y === '1'; S.gold = d.y === 'g'; S.more = ''; slide('fade', () => render(true)); if (S.gold) goldTick(); }, goldPrice(d) { goldPrice(+d.k); }, insMore(d) { S.more = S.more === d.k ? '' : d.k; render(); },
+  insTab(d) { S.year = d.y === '1'; S.gold = d.y === 'g'; S.goals = d.y === 'l'; S.more = ''; slide('fade', () => render(true)); if (S.gold) goldTick(); }, goldPrice(d) { goldPrice(+d.k); }, insMore(d) { S.more = S.more === d.k ? '' : d.k; render(); },
+  seeGoals() { close(); if (S.tab === 'insights') { S.goals = true; S.gold = S.year = false; return render(true); } drill(() => { S.tab = 'insights'; S.goals = true; S.gold = S.year = false; S.more = ''; }); },
+  goal(d) { const g = goalsOf().find(x => x.id === d.id); if (g) open({ k: 'goal', id: g.id, n: g.name, a: amt(g.amount), c: g.category, kind: g.kind, month: g.month, how: g.per ? 'per' : 'by', per: amt(g.per), y: +(g.month || nextPay()).slice(0, 4) }); },
+  goalNew(d) { open({ k: 'goal', id: '', n: '', a: amt(0), c: d.k === 'must' ? 'Education' : 'Travel', kind: d.k, month: '', how: 'by', per: amt(0), y: +nextPay().slice(0, 4) }); },
+  goalAmt() { open({ k: 'amount', a: amt(val(P.a)), c: P.c, title: P.n ? bdi(P.n) : 'Amount', sub: 'How much you need in total', set: 'a' }, true); },
+  goalPer() { open({ k: 'amount', a: amt(val(P.per)), c: P.c, title: 'From each salary', sub: P.n ? bdi(P.n) : 'What you can put aside', set: 'per' }, true); },
+  goalMonth(d) { P.month = P.month === d.m ? '' : d.m; draw(); }, goalYear(d) { P.y += +d.n; draw(); }, goalHow(d) { P.how = d.h; draw(); },
+  goalSave() {
+    const p = P, g = goalDraft(p); if (!g.name.trim()) return toast('Give it a name', null, true); if (!(g.amount > 0)) return toast('Enter the amount', null, true); if (p.how === 'per' && !(g.per > 0)) return toast('Enter how much each salary', null, true);
+    g.name = g.name.trim(); close(); save({ action: 'goalSave', ...g, id: p.id }, () => { const L = S.data.goals = goalsOf(), i = L.findIndex(x => x.id === p.id); if (i < 0) L.push({ ...g, id: 'new' + Date.now() }); else L[i] = { ...L[i], ...g }; }, ['Saved']);
+  },
+  goalDel() { const g = goalsOf().find(x => x.id === P.id); close(); save({ action: 'goalRemove', id: g.id }, () => { S.data.goals = goalsOf().filter(x => x !== g); }, [g.name + ' deleted', () => save({ action: 'goalSave', name: g.name, amount: g.amount, kind: g.kind, category: g.category, month: g.month, per: g.per }, null, ['Back where it was'])]); },
+  goalPaid() { open({ k: 'payGoal', id: P.id }, true); },
+  goalPayTx(d) { const g = goalsOf().find(x => x.id === P.id); close(); save({ action: 'goalPay', id: g.id, tx: d.id }, null, [g.name + ' is paid']); },
+  goalUnpay() { const id = P.id; close(); save({ action: 'goalUnpay', id }, null, ['Back on the list']); },
+  goalCheck(d) { const x = d && d.c ? { r: savedOf().find(r => r.type === 'plan' && r.cycle === d.c) } : dueCheck(); if (!x || !x.r) return; const i = cyc.findIndex(c => c.start === x.r.cycle), t = planLeft(x.r); open({ k: 'check', cycle: x.r.cycle, a: amt(x.r.saved !== null ? x.r.saved : Math.max(Math.round(t + Math.min(calc(i).left, 0)), 0)) }); },
+  saveCheck() { const c = P.cycle, v = val(P.a); close(); save({ action: 'goalCheck', cycle: c, saved: v }, null, ['Saved, the plan is updated']); },
+  goalPot() { open({ k: 'pot', a: amt(0), out: false }); }, potOut(d) { P.out = !!d.o; draw(); },
+  savePot() { const v = val(P.a) * (P.out ? -1 : 1); if (!v) return toast('Enter an amount', null, true); if (P.out && -v > goalPot()) return toast('There isn’t that much in the pot', null, true); close(); save({ action: 'goalPot', amount: v }, null, [v > 0 ? 'Added to the pot' : 'Taken out']); },
   cycleCard(d) { open({ k: 'cyc', i: +d.i }); },
   insCat(d) { drill(() => { S.ci = +d.i; S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); },
   notBig(d) { const t = byId(d.id); if (!t) return; const to = isBig(t) ? 'day' : autoBig(t) ? '' : 'big'; save({ action: 'edit', id: t.id, mark: to }, () => { t.m = to; }).then(() => { if (P && P.k === 'cyc') draw(); }); draw(); },
   counts() { const l = ['day', 'big', 'year']; P.m = l[(l.indexOf(P.m) + 1) % 3]; draw(); },
-  cycles() { open({ k: 'cycles' }); }, cycle(d) { S.ci = +d.i; if (P) close(); S.year = S.gold = false; render(true); },
+  cycles() { open({ k: 'cycles' }); }, cycle(d) { S.ci = +d.i; if (P) close(); S.year = S.gold = S.goals = false; render(true); },
   cat(d) { drill(() => { S.tab = 'activity'; S.filter = d.c; S.find = false; S.q = ''; }); }, place(d) { drill(() => { S.tab = 'activity'; S.find = true; S.q = d.n; S.filter = 'all'; }); },
   tosort() { drill(() => { S.tab = 'activity'; S.filter = 'sort'; S.find = false; S.q = ''; }); }, filter(d) { S.filter = CAT[d.f] && S.filter === d.f ? 'all' : d.f; render(); },
   find() { S.find = !S.find; S.q = ''; render(); if (S.find) $('q').focus(); },
@@ -581,6 +716,7 @@ function refreshAmt() { // only touches the number, so nothing else on the panel
   if (P.k === 'split') return draw();
   const o = $('amt'), w = document.createElement('div'); w.innerHTML = amount(P.a, P.hint || ''); o.replaceWith(w.firstChild);
   if (P.k === 'add') { $('go').disabled = !val(P.a); $('go').textContent = 'Add ' + amtText(P.a); }
+  if (P.k === 'check') $('checksay').innerHTML = checkSay(P);
   if (P.k === 'held') $('heldsum').innerHTML = heldSum(P, calc(cyc.length - 1));
 }
 document.addEventListener('input', e => {
@@ -649,7 +785,7 @@ function slide(dir, change) {
   else { g.style.zIndex = 1; v.animate([{ transform: 'translateX(-28%)', opacity: .4 }, { transform: 'none', opacity: 1 }], o); an = g.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], o); }
   an.onfinish = an.oncancel = end;
 }
-function drill(change) { const { tab, filter, q, find, ci } = S; S.trail.push({ s: { tab, filter, q, find, ci }, y: $('view').scrollTop }); slide('push', () => { change(); render(true); }); }
+function drill(change) { const { tab, filter, q, find, ci, year, gold, goals } = S; S.trail.push({ s: { tab, filter, q, find, ci, year, gold, goals }, y: $('view').scrollTop }); slide('push', () => { change(); render(true); }); }
 
 // ---------------------------------------------------------------- swipes and pull to refresh
 let swiped = false, openRow = null;
