@@ -792,6 +792,14 @@ document.addEventListener('submit', async e => {
 ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault())); // no pinch zoom
 if (window.visualViewport) { const f = () => { const kb = Math.max(innerHeight - visualViewport.height - visualViewport.offsetTop, 0); document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px'); if (kb < 80) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('online', load); addEventListener('offline', () => { S.net = 'off'; status(); });
+// The welcome screen: when the app opens, and when you come back after 10 minutes. Tap to skip.
+function welcome(ready) {
+  const old = $('splash'), sp = old || document.createElement('div'); if (!old) { sp.id = 'splash'; document.body.append(sp); }
+  sp.innerHTML = RING(220) + '<div class="name up">Spendoo</div>';
+  let gone = false; const go = () => { if (gone) return; gone = true; sp.classList.add('off'); setTimeout(() => sp.remove(), 300); };
+  sp.addEventListener('click', () => { if (S.data) go(); });
+  setTimeout(() => { if (S.data || !ready) go(); else { sp.classList.add('slow'); ready.then(() => { render(); go(); }); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 1400);
+}
 let away = 0, beat = 0, fresh = false; // fresh: an update is ready for the next time you open the app
 const left = () => { if (S.key && !S.locked) store.set('left', String(Date.now())); };
 addEventListener('pagehide', left);
@@ -799,7 +807,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { away = Date.now(); left(); S.hide = true; $('cover').hidden = false; if (S.data && S.key) render(); return; }
   if (S.lockOn && S.key && away && Date.now() - away >= S.lockMin * 60000) lock();
   if (away && Date.now() - away > 18e5 && !P && !S.pending) { if (fresh) return location.reload(); if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); }
-  $('cover').hidden = true; tapped(); setTimeout(tapped, 700); setTimeout(tapped, 2500);
+  if (S.key && S.data && away && Date.now() - away >= 6e5) setTimeout(() => { if (!document.hidden) welcome(); $('cover').hidden = true; }, 250); // back after 10 minutes; the pause lets a tapped notification go first
+  else $('cover').hidden = true;
+  tapped(); setTimeout(tapped, 700); setTimeout(tapped, 2500);
   if (S.key && !S.pending) { if (S.data) { build(); render(); } load().then(goldTick); }
 });
 setInterval(() => { if (!document.hidden && !P && !S.pending && S.key && S.net !== 'off') { load('quiet'); if (++beat % 6 === 0) goldTick(); } }, 10000); // a new payment shows within about 10 seconds
@@ -923,16 +933,11 @@ async function goTo(again) {
   if (S.key && S.lockOn && (gap < 0 || gap >= S.lockMin * 60000)) lock(); // a tapped notification reloads the page; that isn't leaving
   if (!S.key) { sp.remove(); render(); }
   else {
-    const quick = S.data && (q || gap < 6e5); // coming back, or opening a payment: no welcome screen
-    if (quick) sp.remove(); else sp.innerHTML = RING(220) + '<div class="name up">Spendoo</div>';
-    const off = () => { sp.classList.add('off'); setTimeout(() => sp.remove(), 300); };
     try { S.goldData = JSON.parse(store.get('gold')); } catch (e) {}
     const l = load(); l.then(goldTick); render(); S.push = store.get('push') === '1';
     if (q) { S.goto = q; history.replaceState(null, '', './'); goTo(); } l.then(async () => { await tapped(); goTo(); });
     if (S.push) pushSub().then(s => { if (!s) { S.push = false; store.set('push', null); if (S.tab === 'settings') render(); } else if (s.endpoint !== store.get('pushEnd')) api({ action: 'push', what: 'on', ...subBody(s) }).then(() => store.set('pushEnd', s.endpoint)).catch(() => {}); }).catch(() => {});
-    let gone = !!quick; const go = () => { if (!gone) { gone = true; off(); } };
-    sp.addEventListener('click', () => { if (S.data) go(); });
-    setTimeout(() => { if (S.data) go(); else { sp.classList.add('slow'); l.then(() => { render(); go(); }); } }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 300 : 1400);
+    if (q && S.data) sp.remove(); else welcome(l); // a tapped notification goes straight to the payment
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     let had = !!navigator.serviceWorker.controller; // a new version arrived: it's used the next time you open the app, never while you're looking
