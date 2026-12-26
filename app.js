@@ -332,14 +332,12 @@ function goldHtml() {
   const day = s => (s.slice(0, 10) === today() ? 'today' : dm(s.slice(0, 10))) + s.slice(10), got = P0 ? iso(P0.at + 72e5) + ' ' + clock(P0.at) : '', num = n => n % 1 ? f2(n) : f0(n);
   const src = !P0 ? 'No price yet' : P0.from === 'You' ? 'Typed by you, ' + day(got) : esc(P0.from) + ' · updated ' + day(P0.site || got), oth = P0 && P0.other && P0.other[0];
   const warn = P0 && (P0.old || S.goldWhy) ? (S.goldWhy || 'Couldn’t reach the price sites.') + ' This is the last price.' : '';
-  let h = P0 ? `<div class="card"><div class="s13 mu">If you sold it all now</div><div class="fin" style="font-size:36px">${m0(v)}</div><div class="s13 b" style="margin-top:3px">${gain(g, c)}</div><div class="rule"></div><div class="row sb two2"><span class="s13">You paid</span><b>${m0(c)}</b></div>` : '<div class="card">';
-  h += [[21, k.k21], [24, P0 ? k24(P0) : 0]].map(([n, v]) => `<button class="gpr" data-a="goldPrice" data-k="${n}"><span class="g s13" style="font-weight:400">${n}k, per gram</span><b>${P0 ? num(v) : 'Type it'}</b><span class="ch">›</span></button>`).join('') + `<div class="s12 mu" style="line-height:1.5;margin-top:4px">${src}${oth ? `<br>${esc(oth.from)} says ${num(oth.k21)} and ${num(oth.k24)}${oth.site ? ' · ' + day(oth.site) : ''}` : ''}</div>${warn ? `<div class="s12 am" style="margin-top:4px">${warn}</div>` : ''}</div>`;
+  const gm = +T.reduce((s, x) => s + x.g, 0).toFixed(2);
+  let h = P0 ? `<div class="card"><div class="row sb s13 mu"><span>If you sold it all now</span><span>${T.length} pieces · ${gm} g</span></div><div class="fin" style="font-size:36px">${m0(v)}</div>
+    <div class="gbar" aria-hidden="true"><i style="flex:${Math.min(c, v)};background:var(--ln2)"></i>${g > 0 ? `<i style="flex:${g};background:#F5C45B"></i>` : ''}</div>
+    <div class="row sb gsum"><span><span class="s12 mu">You paid</span><b>${m0(c)}</b></span><span style="text-align:right"><span class="s12 mu">${g < 0 ? 'Loss' : 'Profit'}</span><b>${gain(g, c)}</b></span></div></div>` : '';
+  h += `<div class="gpx">` + [[21, k.k21, oth && oth.k21], [24, P0 ? k24(P0) : 0, oth && oth.k24]].map(([n, v, o]) => `<button data-a="goldPrice" data-k="${n}"><span class="row sb s12 mu"><span>${n}k, per gram</span><span class="ch">›</span></span><b>${P0 ? num(v) : 'Type it'}</b>${o ? `<span class="s12 mu">${esc(oth.from)} ${num(o)}</span>` : ''}</button>`).join('') + `</div><div class="s12 mu gsrc">${src}</div>${warn ? `<div class="s12 am gsrc">${warn}</div>` : ''}`;
   if (!P0) return h;
-  const pts = D.days.map(([d, x]) => [d, T.filter(y => y.d <= d).reduce((s, y) => s + worth(y, { k21: x }), 0)]);
-  if (pts.length > 1) {
-    const lo = Math.min(...pts.map(x => x[1])), hi = Math.max(...pts.map(x => x[1])), sp = Math.max(hi - lo, hi * .01), t0 = utc(pts[0][0]), t1 = utc(pts[pts.length - 1][0]) || 1, x = p => (6 + (utc(p[0]) - t0) / Math.max(t1 - t0, 1) * 388).toFixed(1), y = p => (90 - (p[1] - lo) / sp * 76).toFixed(1), z = pts[pts.length - 1], df = z[1] - pts[0][1];
-    h += `<div class="sec"><h2>Value over time</h2><span class="s12">${gain(df, 0)}</span></div><svg viewBox="0 0 400 100" width="100%" style="display:block;margin-top:8px" role="img" aria-label="Value of your gold over time"><path d="M${pts.map(p => x(p) + ' ' + y(p)).join('L')}" fill="none" stroke="#F5C45B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(z)}" cy="${y(z)}" r="4.5" fill="#F5C45B"/></svg><div class="row sb s12 mu"><span>${dm(pts[0][0])}</span><span>${dm(z[0])}</span></div>`;
-  }
   const gr = {}; T.forEach(x => (gr[x.t] = gr[x.t] || []).push(x));
   const grams = l => +l.reduce((s, x) => s + x.g, 0).toFixed(2);
   const list = Object.entries(gr).sort((a, b) => tot(b[1]) - tot(a[1])), top = Math.max(tot(list[0][1]), 1), up = (w, p) => { const n = p > 0 ? Math.round((w - p) / p * 100) : 0; return `<span class="pct ${n < 0 ? 'rd' : 'gr'}">${hid((n < 0 ? '−' : '+') + Math.abs(n) + '%')}</span>`; };
@@ -347,9 +345,9 @@ function goldHtml() {
     const open = S.more === t, w = tot(l), p = paid(l);
     return `<button class="cat" data-a="insMore" data-k="${esc(t)}" aria-expanded="${open}">${tile(l[0].k === 24 ? 'ingot' : 'gold', 34)}<span class="g"><span class="n el" style="display:block">${esc(t)}<span class="mu" style="font-weight:400"> × ${l.length}</span></span><span class="l" style="display:block;width:${Math.max(w / top * 100, 2)}%;background:#F5C45B"></span></span><span class="b" style="font-size:15px">${m0(w)}</span>${up(w, p)}</button>` +
       (open ? `<table class="gt"><thead><tr><th>Piece</th><th>Bought</th><th>Paid</th><th>Now</th><th>Profit</th></tr></thead><tbody>${l.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(x => `<tr><td>${bdi(x.n || t)}</td><td>${dm(x.d)} ${x.d.slice(0, 4)}</td><td class="pd">${m0(x.p)}</td><td>${m0(worth(x, k))}</td><td>${up(worth(x, k), x.p)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${grams(l)} g</td><td class="pd">${m0(p)}</td><td>${m0(w)}</td><td>${up(w, p)}</td></tr></tfoot></table>` : '');
-  }).join('') + `</div><div class="s12 mu" style="padding-top:8px">${T.length} pieces · ${grams(T)} g</div>`;
+  }).join('') + `</div>`;
   if (T.some(x => !x.g)) h += '<div class="s12 am" style="padding-top:8px">Some pieces have no weight, so they count as 0. Check their type in the sheet.</div>';
-  return h + '<div class="s12 mu" style="padding:12px 0;line-height:1.5">An estimate: a shop may take off a little more. To add a piece, add a row in your Gold Inventory sheet.</div>';
+  return h + '<div class="s12 mu" style="padding:12px 0;line-height:1.5">An estimate, shops may take off a little more. New pieces come from your Gold Inventory sheet.</div>';
 }
 function goldPrice(n) {
   const P0 = S.goldData && S.goldData.price;
